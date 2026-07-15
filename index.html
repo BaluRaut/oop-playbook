@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Object-Oriented Programming Pro Playbook — with real-world uses</title>
+<meta name="description" content="OOP taught with real systems, not Animal/Dog/Car — encapsulation, polymorphism, composition, SOLID, and doing OOP well in production. Every concept grounded in code you actually ship: payment gateways, ORMs, middleware, notification channels. Each topic with What/Why/How, an ASCII diagram, an 'in the wild' callout, real code, and the gotcha.">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#11151f; --card:#121826; --card2:#0f1420;
+  --border:#242c3d; --border2:#2e3850;
+  --text:#dce3f0; --muted:#8f99ad; --dim:#6b7488;
+  --found:#818cf8; --fe:#38bdf8; --api:#f472b6; --db:#34d399; --ops:#fbbf24;
+  --green:#4ade80; --red:#f87171; --amber:#fbbf24; --blue:#60a5fa;
+  --k:#ff7b9c; --s:#9ece6a; --key:#7aa2f7; --n:#ff9e64; --com:#565f89; --v:#e0af68; --cmd:#5eead4; --prompt:#565f89; --fn:#c4b5fd;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1100px 520px at 18% -10%, #14163a 0%, transparent 55%),
+    radial-gradient(900px 460px at 85% -8%, #08202e 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; font-size:16px;
+}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px 80px}
+.hero{padding:56px 0 8px; text-align:center}
+.badge{display:inline-block; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:#a5b4fc; border:1px solid #2e2e60; background:#12122a; padding:6px 14px; border-radius:999px; font-weight:600}
+h1{font-size:2.5rem; margin:18px 0 10px; letter-spacing:-.02em; background:linear-gradient(100deg,#818cf8,#38bdf8 52%,#34d399); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+.sub{color:var(--muted); max-width:700px; margin:0 auto; font-size:1.02rem}
+.spec{display:inline-block; margin-top:12px; font-size:.76rem; color:var(--dim); border:1px solid var(--border); background:var(--panel); padding:4px 12px; border-radius:999px}
+.legend{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:16px; font-size:.78rem; color:var(--muted)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:10px; height:10px; border-radius:3px; display:inline-block}
+.toolbar{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:10px 0; margin-top:18px; background:linear-gradient(var(--bg) 80%,transparent)}
+.toolbar button{background:var(--panel); color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:6px 13px; font-size:.85rem; cursor:pointer; font-weight:600}
+.toolbar button:hover{color:var(--text); border-color:var(--border2)}
+.toc{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:22px 0 10px}
+.toc a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; background:var(--panel); border:1px solid var(--border); color:var(--muted); font-size:.78rem; padding:5px 11px; border-radius:999px; transition:.15s}
+.toc a b{color:var(--found); font-size:.72rem}
+.toc a.fe-chip b{color:var(--fe)}
+.toc a.api-chip b{color:var(--api)}
+.toc a.db-chip b{color:var(--db)}
+.toc a:hover{color:var(--text); border-color:var(--border2); background:#161b28}
+.part{margin:64px 0 8px; text-align:center; font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; color:var(--dim); font-weight:700}
+.part span{color:var(--found)}
+.part.fe span{color:var(--fe)}
+.part.api span{color:var(--api)}
+.part.db span{color:var(--db)}
+details.card{background:var(--card); border:1px solid var(--border); border-radius:14px; margin:14px 0; overflow:hidden}
+details.card[open]{border-color:var(--border2)}
+summary{list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:baseline; gap:14px; user-select:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--card2)}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:800; color:var(--found); font-size:1.05rem; min-width:30px}
+.fe-card .num{color:var(--fe)}
+.api-card .num{color:var(--api)}
+.db-card .num{color:var(--db)}
+.ttl{font-weight:700; font-size:1.06rem; flex:1}
+.star{font-size:.66rem; font-weight:700; letter-spacing:.06em; white-space:nowrap; color:var(--amber); border:1px solid #4d3d1a; background:#211a0b; padding:2px 9px; border-radius:999px}
+.chev{color:var(--dim); transition:.2s; font-size:.8rem}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:4px 22px 22px; border-top:1px solid var(--border)}
+.scenario{color:var(--muted); margin:14px 0 4px}
+.scenario b{color:var(--text)}
+.wwh{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:16px 0}
+@media(max-width:640px){.wwh{grid-template-columns:1fr}}
+.wwh > div{background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:11px 14px}
+.wwh h5{font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:5px; font-weight:800}
+.wwh .what h5{color:var(--blue)} .wwh .why h5{color:var(--amber)} .wwh .how h5{color:var(--green)}
+.wwh p{font-size:.9rem; color:#c2ccdb}
+.wwh code{font-family:ui-monospace,Menlo,monospace; font-size:.85em; color:#c4b5fd}
+.ascii{margin:16px 0; border:1px solid #24244a; border-radius:10px; overflow:hidden; background:#0b0b1a}
+.ascii .lbl{font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--found); background:#12122a; padding:6px 14px; border-bottom:1px solid #24244a}
+.ascii pre{background:transparent; padding:16px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82rem; line-height:1.5; color:#c7c7ea; white-space:pre}
+.analogy{display:flex; gap:12px; margin:12px 0; padding:13px 16px; background:#12122a; border:1px solid #2c2c55; border-left:3px solid #818cf8; border-radius:0 10px 10px 0; color:#c7c7e6; font-size:.95rem}
+.analogy.two{background:#0e1a22; border-color:#1d3646; border-left-color:#38bdf8; color:#bcd4e4}
+.analogy .ic{font-size:1.1rem}
+.analogy b{color:#c7d2fe}
+.analogy.two b{color:#bae6fd}
+.code{margin:14px 0; border:1px solid var(--border); border-radius:10px; overflow:hidden}
+.code-label{font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--dim); background:var(--card2); padding:6px 14px; border-bottom:1px solid var(--border)}
+pre{background:#0c1018; padding:14px 16px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.85rem; line-height:1.55; color:#c8d3e8}
+.k{color:var(--k)} .s{color:var(--s)} .key{color:var(--key)} .n{color:var(--n)}
+.com{color:var(--com); font-style:italic} .v{color:var(--v)} .cmd{color:var(--cmd); font-weight:600} .prompt{color:var(--prompt)} .fn{color:var(--fn)}
+.simple{display:flex; gap:12px; margin:16px 0; padding:14px 16px; background:#0e1a17; border:1px solid #1f3d33; border-left:3px solid #34d399; border-radius:0 10px 10px 0; color:#bfe8d6; font-size:.96rem}
+.simple .ic{font-size:1.15rem}
+.simple b{color:#6ee7b7}
+.simple .tag{display:block; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:#34d399; font-weight:800; margin-bottom:3px}
+.wild{display:flex; gap:12px; margin:14px 0; padding:13px 16px; background:#0e1622; border:1px solid #1d3a52; border-left:3px solid #38bdf8; border-radius:0 10px 10px 0; color:#bcd7ea; font-size:.94rem}
+.wild .ic{font-size:1.1rem}
+.wild b{color:#bae6fd}
+.wild .tag{display:block; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:#7dd3fc; font-weight:800; margin-bottom:3px}
+table{border-collapse:collapse; width:100%; margin:14px 0; font-size:.87rem}
+th,td{border:1px solid var(--border); padding:7px 12px; text-align:left}
+th{background:var(--card2); color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em}
+td{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.84rem}
+.dodont{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0}
+@media(max-width:720px){.dodont{grid-template-columns:1fr}}
+.do,.dont{border-radius:10px; padding:13px 16px; font-size:.92rem}
+.do{background:#0d1a12; border:1px solid #1e3a28}
+.dont{background:#1d1012; border:1px solid #43222a}
+.do h4{color:var(--green); font-size:.82rem; margin-bottom:8px; letter-spacing:.04em}
+.dont h4{color:var(--red); font-size:.82rem; margin-bottom:8px; letter-spacing:.04em}
+.do ul,.dont ul{margin-left:18px}
+.do li,.dont li{margin:5px 0; color:#b8c2d4}
+.do li::marker{color:var(--green)} .dont li::marker{color:var(--red)}
+.do code,.dont code,.gotcha code,.scenario code,.analogy code,.simple code,.wild code{font-family:ui-monospace,Menlo,monospace; font-size:.85em; background:#0c1018; border:1px solid var(--border); padding:1px 6px; border-radius:5px; color:#c4b5fd}
+.gotcha{margin:14px 0; padding:13px 16px; border-radius:0 10px 10px 0; font-size:.94rem; background:#1e1610; border:1px solid #43301a; border-left:3px solid var(--amber); color:#dcc6a4}
+.gotcha b{color:#fcd34d}
+.quiz{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:26px; margin:20px 0}
+.quiz .qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.quiz .qintro{color:var(--muted);font-size:.95rem;max-width:640px}
+.quiz .qmeta{font-size:.85rem;color:var(--dim);white-space:nowrap}
+.quiz .qmeta b{color:var(--found)}
+.progress{height:7px;background:var(--card2);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:14px 0 4px}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#818cf8,#38bdf8);transition:width .4s}
+.q{margin:20px 0;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.q p.qt{font-weight:700;margin-bottom:10px}
+.q p.qt .tag{font-size:.68rem;font-weight:700;color:var(--found);border:1px solid var(--border);background:var(--card2);border-radius:999px;padding:1px 8px;margin-right:8px;letter-spacing:.04em}
+.q label{display:block;padding:7px 12px;margin:5px 0;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.93rem;color:var(--muted)}
+.q label:hover{border-color:var(--border2);color:var(--text)}
+.q label.right{border-color:var(--green);color:var(--green);background:#0d1a12}
+.q label.wrong{border-color:var(--red);color:var(--red);background:#1d1012}
+.q.revealed label{cursor:default}
+.q .why{display:none;margin-top:8px;font-size:.88rem;color:var(--amber)}
+.q.revealed .why{display:block}
+.quiz .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.quiz button.check{background:var(--found);color:#0a0a1c;border:0;padding:10px 22px;border-radius:10px;font-weight:700;font-size:.92rem;cursor:pointer}
+.quiz button.next{background:#1c2333;color:var(--text);border:1px solid var(--border2);padding:10px 22px;border-radius:10px;font-weight:700;font-size:.92rem;cursor:pointer}
+.quiz button.reset{background:transparent;color:var(--dim);border:1px solid var(--border);font-weight:600;font-size:.82rem;padding:7px 14px;border-radius:10px;cursor:pointer}
+.quiz button:hover{filter:brightness(1.08)}
+.quiz .roundscore{font-weight:700;color:var(--found);font-size:1rem;margin-left:6px}
+.quiz .done{display:none;text-align:center;padding:14px}
+.quiz .done h3{font-size:1.4rem;margin-bottom:8px;color:var(--found)}
+.quiz .done p{color:var(--muted)}
+footer{margin-top:60px; text-align:center; color:var(--dim); font-size:.85rem; line-height:1.7}
+footer a{color:var(--muted)}
+/*mobile-fullbleed*/
+@media(max-width:600px){
+  .wrap{padding-left:0;padding-right:0}
+  .hero,.toolbar,.toc,.part,h2.cat{padding-left:15px;padding-right:15px}
+  details.card,.card{border-left:0;border-right:0;border-radius:0}
+  .quiz{border-left:0;border-right:0;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">OOP · with real-world uses · Field Guide</span>
+  <h1>Object-Oriented Programming Pro Playbook</h1>
+  <p class="sub">OOP taught with <b>the systems you actually ship</b> — payment gateways, ORMs, middleware, notification channels — <i>not</i> <code>Animal</code>, <code>Dog</code>, and <code>Car</code>. Encapsulation, polymorphism, composition, SOLID, and doing it well in production.</p>
+  <div class="spec">Every card ends with a "🌍 In the wild" note — where this shows up in real software</div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i> What it is</span>
+    <span><i style="background:var(--amber)"></i> Why it matters</span>
+    <span><i style="background:var(--green)"></i> How it works</span>
+    <span><i style="background:#7dd3fc"></i> In the wild</span>
+    <span><i style="background:var(--found)"></i> ASCII diagram</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button onclick="fz(-1)">A−</button>
+  <button onclick="fz(0)">A</button>
+  <button onclick="fz(1)">A+</button>
+  <button onclick="toggleAll(true)">Expand all</button>
+  <button onclick="toggleAll(false)">Collapse all</button>
+</div>
+
+<nav class="toc">
+  <a href="#t1"><b>01</b>Objects &amp; classes</a>
+  <a href="#t2"><b>02</b>Encapsulation</a>
+  <a href="#t3"><b>03</b>Abstraction</a>
+  <a href="#t4"><b>04</b>Inheritance</a>
+  <a href="#t5"><b>05</b>Polymorphism</a>
+  <a class="fe-chip" href="#t6"><b>06</b>Composition over inheritance</a>
+  <a class="fe-chip" href="#t7"><b>07</b>Interfaces &amp; duck typing</a>
+  <a class="fe-chip" href="#t8"><b>08</b>Value objects vs entities</a>
+  <a class="fe-chip" href="#t9"><b>09</b>Immutability</a>
+  <a class="fe-chip" href="#t10"><b>10</b>Coupling &amp; cohesion</a>
+  <a class="fe-chip" href="#t11"><b>11</b>Law of Demeter</a>
+  <a class="fe-chip" href="#t12"><b>12</b>Tell, don't ask</a>
+  <a class="api-chip" href="#t13"><b>13</b>Single Responsibility</a>
+  <a class="api-chip" href="#t14"><b>14</b>Open/Closed</a>
+  <a class="api-chip" href="#t15"><b>15</b>Liskov Substitution</a>
+  <a class="api-chip" href="#t16"><b>16</b>Interface Segregation</a>
+  <a class="api-chip" href="#t17"><b>17</b>Dependency Inversion</a>
+  <a class="db-chip" href="#t18"><b>18</b>Dependency injection</a>
+  <a class="db-chip" href="#t19"><b>19</b>Anemic domain model</a>
+  <a class="db-chip" href="#t20"><b>20</b>Encapsulating collections</a>
+  <a class="db-chip" href="#t21"><b>21</b>Construction &amp; invariants</a>
+  <a class="db-chip" href="#t22"><b>22</b>Equality &amp; identity</a>
+  <a class="db-chip" href="#t23"><b>23</b>Errors as objects</a>
+  <a class="db-chip" href="#t24"><b>24</b>When NOT to use OOP</a>
+  <a href="#quiz"><b>🎯</b>Quiz — 5 per round</a>
+</nav>
+
+<main>
+
+<div class="part">Part I · <span>The Four Pillars — modeled on real code</span></div>
+
+<details class="card" id="t1">
+<summary><span class="num">01</span><span class="ttl">Objects &amp; classes — modeling a real domain</span><span class="star">★ start here</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you're building checkout. Option A: pass a plain <code>order</code> dict/hash around and let every function compute totals, apply discounts, and check stock — logic scattered everywhere. Option B: an <code>Order</code> <b>object</b> that owns its own data <i>and</i> the rules that guard it. Option B is why classes exist.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A <b>class</b> bundles related <b>state</b> (fields) with the <b>behavior</b> (methods) that operates on it. An <b>object</b> is one live instance — a specific order, a specific user session.</p></div>
+  <div class="why"><h5>Why</h5><p>It keeps rules <b>next to the data they protect</b>, so there's one place to change "how a total is computed" — not fifteen call sites that each got it slightly wrong.</p></div>
+  <div class="how"><h5>How</h5><p>Find the <b>nouns that have rules</b> (<code>Order</code>, <code>ShoppingCart</code>, <code>Money</code>) and give them methods that enforce those rules. Not every noun deserves a class; ones with <b>invariants</b> do.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Data + the behavior that guards it, together</div><pre>   ┌──────────── Order ────────────┐
+   │ state (private):               │
+   │   items[]   status   customer  │   ← nobody edits these directly
+   ├────────────────────────────────┤
+   │ behavior (public API):         │
+   │   addItem(product, qty)        │   ← enforces: in stock? not shipped?
+   │   total() -> Money             │   ← one definition of "total"
+   │   checkout(payment)            │   ← guards the state transition
+   └────────────────────────────────┘
+   change a rule once, here — not in every function that touches an order</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>A microservice is an object at network scale:</b> it has private state (its database) and a public API, and you're forbidden from reaching into its tables directly — you go through its endpoints. A class is the same contract at function-call scale: private fields, a public method surface.</div></div>
+<div class="analogy two"><span class="ic">🗄️</span><div><b>An ORM row is the canonical object:</b> a Rails <code>ActiveRecord</code> model or a Django model <i>is</i> a class wrapping a table row — data (columns) plus behavior (<code>save</code>, validations, associations) in one place.</div></div>
+
+<div class="code"><div class="code-label">An Order that owns its rules (TypeScript)</div><pre class="js">class Order {
+  private items: LineItem[] = []
+  private status: 'open' | 'placed' = 'open'
+  constructor(private readonly customerId: string) {}
+
+  addItem(product: Product, qty: number) {
+    if (this.status !== 'open') throw new Error('order already placed')
+    if (qty &lt;= 0) throw new Error('qty must be positive')     // invariant
+    this.items.push(new LineItem(product, qty))
+  }
+  total(): Money {                                            // ONE definition
+    return this.items.reduce((sum, li) =&gt; sum.add(li.subtotal()), Money.zero())
+  }
+  place(payment: PaymentGateway) { /* guard the transition */ this.status = 'placed' }
+}
+// callers can't set status='placed' with an empty cart — the object won't let them</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Instead of keeping a thing's data in one place and the rules about it scattered everywhere else, you put them <b>together in one box</b> (a class). The box holds the data and is the only thing allowed to change it — following its own rules. So "an order" isn't just a bag of fields; it's a thing that knows how to add items and check out correctly.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Every <b>ORM</b> models rows as objects — Rails <code>ActiveRecord</code>, Django models, Sequelize/Prisma. A Stripe <code>Charge</code>, a React <b>component instance</b> (state + render behavior), an Express <code>Request</code>/<code>Response</code>, a <code>URL</code> object — all bundle state with the behavior that guards it. When you call <code>order.total()</code> instead of <code>computeTotal(orderData)</code>, you're doing OOP.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Give classes to nouns that have <b>rules/invariants</b> (Order, Money, RateLimiter)</li>
+<li>Put the behavior next to the data it guards</li>
+<li>Keep the public method surface small and intention-revealing</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Make a class for every noun — a plain value or function is often enough</li>
+<li>Expose raw fields with getters/setters and put the logic elsewhere (that's topic 19)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> a class that's just public fields with <code>get</code>/<code>set</code> and no real behavior isn't OOP — it's a struct wearing a class costume (the <i>anemic domain model</i>, topic 19). The value of an object comes from the <b>rules it enforces</b>. If your <code>Order</code> lets any caller set <code>status = 'placed'</code> on an empty cart, you've gained nothing over a dictionary.</div>
+</div>
+</details>
+
+<details class="card" id="t2">
+<summary><span class="num">02</span><span class="ttl">Encapsulation — protecting invariants</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a <code>RateLimiter</code> tracks tokens in a bucket. If any caller can reach in and set <code>tokens = 9999</code>, your rate limit is a suggestion. Encapsulation is making the internals <b>unreachable</b> so the object's rules — its invariants — can't be violated from outside.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Encapsulation</b> = hiding internal state behind a public interface, so state can only change through methods that keep the object's <b>invariants</b> true.</p></div>
+  <div class="why"><h5>Why</h5><p>It lets you <b>guarantee</b> things ("balance is never negative", "tokens never exceed capacity") and refactor internals freely, because nobody depends on them.</p></div>
+  <div class="how"><h5>How</h5><p>Make fields <code>private</code>; expose intention-revealing methods (<code>withdraw</code>, <code>tryAcquire</code>) that validate before mutating. No public setters for invariant-bearing state.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Invariants are only safe if the state is unreachable</div><pre>   ❌ public field:                    ✅ encapsulated:
+   limiter.tokens = 9999               limiter.tryAcquire()
+        │  bypasses every rule              │  checks + decrements atomically
+        ▼                                   ▼
+   rate limit defeated                 invariant "0 ≤ tokens ≤ capacity" holds
+   the invariant lives with the ONLY code allowed to change the state</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>A database with only stored procedures:</b> if the only way to touch the tables is through vetted procedures that enforce constraints, the data can't reach an invalid state. Encapsulation is that discipline at the object level — the fields are the tables, the methods are the procedures.</div></div>
+<div class="analogy two"><span class="ic">🔒</span><div><b>A REST API hides its schema:</b> clients call <code>POST /transfers</code>; they can't run <code>UPDATE accounts SET balance = …</code>. Encapsulation gives an object the same boundary — a public verb surface over private state.</div></div>
+
+<div class="code"><div class="code-label">A rate limiter whose invariant can't be broken from outside</div><pre class="js">class TokenBucket {
+  #tokens: number                                   // # = truly private (JS)
+  constructor(private capacity: number, private refillPerSec: number) {
+    this.#tokens = capacity
+  }
+  tryAcquire(): boolean {                            // the ONLY way to spend
+    this.#refill()
+    if (this.#tokens &lt; 1) return false
+    this.#tokens -= 1
+    return true
+  }
+  #refill() { /* clamps to capacity — invariant 0 ≤ tokens ≤ capacity */ }
+}
+// there is no setter for #tokens; the limit is a guarantee, not a hope</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Keep an object's private stuff actually private, so the outside world can only change it by <b>asking</b> (calling a method) — and the method checks the request first. Like a bank teller: you don't reach into the vault, you ask to withdraw, and they say no if you're overdrawn. That "no" is only possible because you can't reach the vault directly.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>A <b>connection pool</b> hides its list of sockets — you call <code>pool.acquire()</code>/<code>release()</code>, never touch the array. Redis, Kafka clients, and database drivers all encapsulate their internal buffers and state machines. React's <code>useState</code> hides the fiber's memory — you get a value and a setter, never the raw cell. Stripe's SDK hides your API key and retry state behind method calls.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Make invariant-bearing fields <code>private</code> (or <code>#private</code> in JS)</li>
+<li>Expose verbs that validate, not raw setters</li>
+<li>Keep the invariant check in the one method that mutates the state</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Add a getter <b>and</b> a setter for every field reflexively — that re-exposes the state</li>
+<li>Leak internal collections by reference (topic 20) — callers mutate them behind your back</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> encapsulation isn't just <code>private</code> keywords — it's leaked if a getter returns a <b>reference to mutable internal state</b>. <code>getItems()</code> that returns the live array lets a caller do <code>order.getItems().push(...)</code>, bypassing every rule in <code>addItem</code>. Return a copy or a read-only view (topic 20). Privacy of the field means nothing if you hand out the keys.</div>
+</div>
+</details>
+
+<details class="card" id="t3">
+<summary><span class="num">03</span><span class="ttl">Abstraction — program to an interface, not a vendor</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you integrate Stripe. If <code>chargeCard()</code> calls the Stripe SDK directly in fifty places, switching to (or adding) PayPal, Adyen, or a test double means fifty edits. Define a <code>PaymentGateway</code> <b>abstraction</b> — a contract of what a gateway <i>does</i> — and the rest of your code never names a vendor.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Abstraction</b> = exposing <i>what</i> something does (a stable contract/interface) while hiding <i>how</i> it does it. Callers depend on the interface, not the implementation.</p></div>
+  <div class="why"><h5>Why</h5><p>It lets you <b>swap implementations</b> (Stripe → PayPal, real → fake for tests) without touching callers, and it names concepts in your domain's language, not a vendor's.</p></div>
+  <div class="how"><h5>How</h5><p>Define an interface with the operations you need (<code>charge</code>, <code>refund</code>); implement it per vendor; have your app depend only on the interface (this is Dependency Inversion, topic 17).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">One contract, many implementations behind it</div><pre>          your checkout code
+                 │  depends only on ↓
+          ┌──────────────────────┐
+          │  interface Gateway    │   charge()  refund()
+          └──────────┬───────────┘
+        ┌────────────┼────────────┬─────────────┐
+   StripeGateway  PayPalGateway  AdyenGateway  FakeGateway (tests)
+   swap or add one WITHOUT changing a single line of checkout code</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>SQL is an abstraction over storage engines:</b> you write <code>SELECT</code>; Postgres, MySQL, and SQLite each implement it differently underneath. You program to the query language (the contract), not the B-tree. A <code>PaymentGateway</code> interface is your <code>SELECT</code> for payments.</div></div>
+<div class="analogy two"><span class="ic">🔌</span><div><b>A device driver interface:</b> your OS talks to "a block device"; the SSD, the USB stick, and the network drive each implement the same read/write contract. The kernel never hardcodes a vendor — and neither should your checkout.</div></div>
+
+<div class="code"><div class="code-label">Depend on the contract; vendors implement it</div><pre class="js">interface PaymentGateway {                    // the abstraction (what)
+  charge(amount: Money, token: string): Promise&lt;ChargeResult&gt;
+  refund(chargeId: string): Promise&lt;void&gt;
+}
+
+class StripeGateway implements PaymentGateway { /* Stripe SDK calls (how) */ }
+class PayPalGateway implements PaymentGateway { /* PayPal SDK calls (how) */ }
+class FakeGateway   implements PaymentGateway { /* in-memory, for tests   */ }
+
+class Checkout {
+  constructor(private gateway: PaymentGateway) {}     // knows only the contract
+  async place(order: Order, token: string) {
+    return this.gateway.charge(order.total(), token)  // vendor-agnostic
+  }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Describe the <i>job</i> ("something that can charge and refund a card") separately from <i>who does it</i> (Stripe, PayPal). Your app talks to the job description. Then swapping the worker — or hiring a fake one for testing — doesn't disturb anything, because nobody wrote "Stripe" all over the place.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Everywhere.</b> Java's <code>DriverManager</code>/JDBC is one interface over Postgres/MySQL/Oracle drivers. Node's storage libs abstract S3/GCS/local disk behind one API. Terraform providers, a <code>Logger</code> interface over console/file/Datadog, an <code>EmailSender</code> over SES/SendGrid/Mailgun, ORMs abstracting SQL dialects — all are "program to the contract, not the vendor."</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Define interfaces in <b>your</b> domain's terms (charge/refund), sized to what you actually use</li>
+<li>Put vendor SDK calls behind an adapter that implements the interface (Adapter pattern)</li>
+<li>Depend on the interface in your app code so tests can inject a fake</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Scatter a vendor SDK's types through your business logic</li>
+<li>Make the interface a 1:1 mirror of one vendor's API (then it's not an abstraction)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> a <b>leaky abstraction</b> is worse than none — if your <code>PaymentGateway</code> interface returns Stripe's raw response object or throws Stripe-specific errors, callers still couple to Stripe and the swap fails at the worst time. Translate at the boundary: map every vendor's result and errors into <i>your</i> types. The abstraction is only real if a caller genuinely can't tell which vendor is behind it.</div>
+</div>
+</details>
+
+<details class="card" id="t4">
+<summary><span class="num">04</span><span class="ttl">Inheritance — when it fits, and its traps</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your framework gives you <code>class UsersController extends ApplicationController</code>. That's inheritance done right — a genuine "is-a" with shared lifecycle. But when someone makes <code>class PdfReport extends HtmlReport</code> just to reuse a method, they've bought a rigid coupling that will hurt. Inheritance is a scalpel, not a hammer.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Inheritance</b> lets a subclass reuse and specialize a superclass — a genuine <b>"is-a"</b> relationship where the subtype can stand in for the base (see Liskov, topic 15).</p></div>
+  <div class="why"><h5>Why</h5><p>It's great for <b>true hierarchies</b> and framework extension points (a base controller, an exception hierarchy). It shares behavior and enables polymorphism.</p></div>
+  <div class="how"><h5>How</h5><p>Use it only for real "is-a" with a substitutable contract. For "wants to reuse some code," prefer <b>composition</b> (topic 6). Keep hierarchies shallow.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Good "is-a" vs "I just wanted that method"</div><pre>  ✅ real hierarchy (is-a, substitutable):
+     Exception ─► HttpError ─► NotFoundError   (framework exceptions)
+     ApplicationController ─► UsersController   (Rails/Spring base class)
+
+  ❌ inheritance-for-reuse (fragile):
+     HtmlReport ─► PdfReport   ("I wanted render()")  → PdfReport is NOT an HtmlReport
+     change HtmlReport.render() → silently breaks PdfReport (fragile base class)</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Framework base classes are the honest use:</b> React's <code>Component</code>, Django's <code>Model</code>, a Spring <code>@RestController</code> base — you extend a class whose <i>lifecycle</i> you genuinely participate in. That's an "is-a" the framework designed for you.</div></div>
+<div class="analogy two"><span class="ic">🧬</span><div><b>An exception hierarchy is inheritance's sweet spot:</b> <code>catch (NotFoundError)</code> or the broader <code>catch (HttpError)</code> works <i>because</i> a <code>NotFoundError</code> truly is-an <code>HttpError</code> — the subtype is substitutable everywhere the base is expected.</div></div>
+
+<div class="code"><div class="code-label">Good inheritance (real is-a) — and the trap to avoid</div><pre class="js">// ✅ a genuine, substitutable hierarchy
+class HttpError extends Error { constructor(public status: number, msg: string){ super(msg) } }
+class NotFoundError  extends HttpError { constructor(){ super(404, 'not found') } }
+class ForbiddenError extends HttpError { constructor(){ super(403, 'forbidden') } }
+// handler: catch (e) { if (e instanceof HttpError) res.status(e.status)... }
+
+// ❌ inheritance just to grab a method — PdfReport is not an HtmlReport
+// class PdfReport extends HtmlReport {}   // couples to HtmlReport's internals
+// ✅ instead, COMPOSE the shared piece (topic 6):
+class PdfReport { constructor(private renderer: Renderer) {} }</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Inheritance says "B <i>is a kind of</i> A" and can do anything an A can. Use it when that's genuinely true (a 404 error is a kind of HTTP error). Don't use it just to borrow a function — that ties two things together so tightly that fixing one secretly breaks the other. When you only want to reuse code, hand the code over as a helper (composition) instead.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Good:</b> framework base classes (Rails <code>ApplicationRecord</code>/<code>ApplicationController</code>, Django <code>Model</code>, .NET <code>ControllerBase</code>), exception hierarchies, UI widget trees. <b>Cautionary:</b> deep class trees in legacy Java/C++ frameworks (AWT, early Android) are the classic "fragile base class" pain — which is exactly why modern React, Go, and Rust lean on composition/interfaces over deep inheritance.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Inherit for real "is-a" that's substitutable (Liskov holds)</li>
+<li>Use it for framework extension points designed for it</li>
+<li>Keep hierarchies shallow (1–2 levels); prefer interfaces for polymorphism</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Inherit to reuse a method — that's what composition is for (topic 6)</li>
+<li>Build deep trees where changing a base class ripples unpredictably</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the <b>fragile base class problem</b> — a change to a superclass silently breaks subclasses you forgot exist, because they depended on its internal behavior, not just its public contract. Deep inheritance also creates rigid, hard-to-test coupling. The industry consensus ("favor composition over inheritance," topic 6) came from decades of these bugs. Reach for inheritance only when the "is-a" is real <i>and</i> substitutable.</div>
+</div>
+</details>
+
+<details class="card" id="t5">
+<summary><span class="num">05</span><span class="ttl">Polymorphism — one call, many implementations</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your app sends notifications by email, SMS, and push. The naïve version is <code>if channel == 'email' … elif 'sms' … elif 'push' …</code> repeated everywhere you notify. Polymorphism replaces that ladder with <code>channel.send(msg)</code> — the <i>same call</i>, and the right implementation runs based on the object's type.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Polymorphism</b> = many types respond to the same message (method), each in its own way. Callers use one uniform call; the runtime dispatches to the right implementation.</p></div>
+  <div class="why"><h5>Why</h5><p>It <b>kills the <code>if/elif</code> type-ladder</b>. Adding a new channel (Slack, WhatsApp) means adding a class, not editing every notify site — the essence of Open/Closed (topic 14).</p></div>
+  <div class="how"><h5>How</h5><p>Define a common interface (<code>Channel.send</code>); implement per type; keep a list of them and call the same method on each. No type-checking branches.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Replace the type-switch with dispatch</div><pre>   ❌ every notify site:                ✅ polymorphism:
+   if ch == 'email': sendEmail()        channel.send(msg)
+   elif ch == 'sms': sendSms()               │  runtime picks:
+   elif ch == 'push': sendPush()             ├─ EmailChannel.send()
+   (add Slack → edit EVERY site)             ├─ SmsChannel.send()
+                                             └─ PushChannel.send()
+   add SlackChannel → ONE new class, zero edits to callers</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>The <code>Writer</code>/<code>Stream</code> interface:</b> Go's <code>io.Writer</code>, Java's <code>OutputStream</code>, Node's <code>Writable</code> — the same <code>write()</code> lands bytes in a file, a socket, a buffer, or gzip, depending on the concrete type. Your code calls <code>write</code>; the object decides how.</div></div>
+<div class="analogy two"><span class="ic">🧩</span><div><b>Cloud storage SDKs:</b> one <code>Blob.upload()</code> works across an S3, GCS, or Azure implementation. You loop over "storage backends" and call the same method — each does its own thing under the hood.</div></div>
+
+<div class="code"><div class="code-label">Notification channels — add one without touching callers</div><pre class="js">interface Channel { send(to: string, msg: string): Promise&lt;void&gt; }
+
+class EmailChannel implements Channel { async send(to, msg){ /* SES */ } }
+class SmsChannel   implements Channel { async send(to, msg){ /* Twilio */ } }
+class PushChannel  implements Channel { async send(to, msg){ /* FCM */ } }
+
+class Notifier {
+  constructor(private channels: Channel[]) {}
+  async notify(user: User, msg: string) {
+    for (const ch of this.channels) await ch.send(user.contact, msg)  // same call
+  }
+}
+// add SlackChannel implements Channel → drop it in the list. Callers unchanged.</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Different things can all understand the same command and each respond in their own way. Tell every "channel" to <code>send</code>, and email sends an email, SMS sends a text, push sends a push — you said the same word to all of them. Adding a new kind of channel is just teaching a new object that word, not rewriting everyone who gives the command.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>The workhorse of real OOP.</b> <code>io.Writer</code>/<code>OutputStream</code>/<code>Writable</code> streams; database drivers behind one query API; a payment router iterating over gateways; serializers (<code>toJSON</code>) across types; React rendering a list of different component types; job handlers dispatched by type in a queue; loggers, caches, and storage backends all swapped polymorphically.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Replace repeated <code>if type == …</code> ladders with a method call on a common interface</li>
+<li>Keep a registry/list of implementations and iterate uniformly</li>
+<li>Let new behavior arrive as a new class (Open/Closed, topic 14)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Re-introduce <code>instanceof</code>/type checks in the caller — that defeats the point</li>
+<li>Make the interface so specific that only one type can implement it</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> polymorphism only pays off if every implementation truly honors the <b>same contract</b> (Liskov, topic 15). If <code>SmsChannel.send</code> silently truncates at 160 chars while <code>EmailChannel.send</code> doesn't, callers that assumed "send delivers the whole message" break in subtle, type-specific ways — and you're back to caring which concrete type you have. Uniform calls demand uniform behavior.</div>
+</div>
+</details>
+
+<div class="part fe">Part II · <span>Modeling Well</span></div>
+
+<details class="card fe-card" id="t6">
+<summary><span class="num">06</span><span class="ttl">Composition over inheritance</span><span class="star">★ the rule</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you need a service that fetches a user, caches the result, and retries on failure. Inheritance tempts you into <code>class CachedRetryingUserService extends UserService</code> — and the combinations explode (cached? retrying? logged?). Composition instead <b>assembles behaviors from small parts</b>: a service that <i>has</i> a cache and <i>has</i> a retry policy.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Composition</b> builds behavior by <b>combining objects</b> ("has-a") instead of extending a class ("is-a"). You wire collaborators together rather than inherit from them.</p></div>
+  <div class="why"><h5>Why</h5><p>It's flexible (mix and match at runtime), avoids the fragile base class, and dodges the combinatorial explosion of subclasses. It's the industry's default answer.</p></div>
+  <div class="how"><h5>How</h5><p>Give an object its collaborators via the constructor; delegate to them. Wrap behaviors as decorators (topic in the Patterns playbook) rather than subclasses.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">"Has-a" parts vs a subclass for every combo</div><pre>  ❌ inheritance explosion:            ✅ composition:
+     UserService                        UserService(
+     CachedUserService                    fetch = HttpFetcher,
+     RetryingUserService                   cache = RedisCache,
+     CachedRetryingUserService             retry = RetryPolicy(3))
+     LoggedCachedRetryingUserService…    mix behaviors at runtime, no new classes</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Middleware stacks are composition:</b> Express/Rack/ASP.NET build a request pipeline by <i>stacking</i> small handlers (auth, logging, gzip) — you never subclass "the app" to add logging; you compose a logger in. Same instinct at the object level.</div></div>
+<div class="analogy two"><span class="ic">⚛️</span><div><b>React chose composition on purpose:</b> you don't subclass a <code>Button</code> to make a <code>LoadingButton</code>; you compose — pass children, wrap with a hook. React's docs literally say "we recommend composition instead of inheritance."</div></div>
+
+<div class="code"><div class="code-label">Assemble behavior from collaborators</div><pre class="js">// ✅ has-a: the service is GIVEN a cache and a retry policy
+class UserService {
+  constructor(
+    private fetch: Fetcher,       // has-a fetcher (swap HTTP / gRPC / fake)
+    private cache: Cache,         // has-a cache
+    private retry: RetryPolicy,   // has-a retry policy
+  ) {}
+  async get(id: string): Promise&lt;User&gt; {
+    return this.cache.getOrSet(id, () =&gt;
+      this.retry.run(() =&gt; this.fetch.user(id)))
+  }
+}
+// caching + retry are now reusable parts, mixable with ANY service — no subclasses</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Instead of building a giant family tree of classes for every combination of features, build things out of <b>small snap-together parts</b>. A service <i>has</i> a cache and <i>has</i> a retry helper, the way a phone <i>has</i> a camera — you can mix and swap the parts without inventing a new kind of phone for every combination.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Express/Rack/Koa middleware</b>, React component composition &amp; hooks, Go's embedded structs + interfaces, Rust traits, Unix pipes (<code>grep | sort | uniq</code>), the Decorator pattern in HTTP clients (retry/cache/auth wrappers). "Favor composition over inheritance" is straight from <i>Design Patterns</i> (Gang of Four) and is the default in every modern framework.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Inject collaborators and delegate; wrap behaviors as decorators</li>
+<li>Prefer "has-a" whenever you're tempted to inherit "to reuse code"</li>
+<li>Keep parts small and independently testable</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Create a subclass per feature combination</li>
+<li>Reach into a collaborator's internals — talk to its interface (topic 11)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> composition can drift into <b>too many tiny objects</b> with confusing wiring if you over-apply it — a service needing eight injected collaborators is a smell that the object does too much (topic 13). Composition's flexibility is a means, not a goal; use it to model real collaborations, not to shatter one coherent concept into fragments you then have to reassemble everywhere.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t7">
+<summary><span class="num">07</span><span class="ttl">Interfaces &amp; duck typing</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your report generator needs "somewhere to write bytes." It shouldn't care whether that's a file, an S3 upload, or an in-memory buffer for tests. An <b>interface</b> (<code>Writer</code>) names that capability, and anything that satisfies it — by declaration or by shape — can be passed in.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>An <b>interface</b> is a named contract of methods, with no implementation. <b>Duck typing</b> (Python/Ruby/JS) accepts anything with the right methods — "if it quacks like a Writer, it's a Writer" — without an explicit <code>implements</code>.</p></div>
+  <div class="why"><h5>Why</h5><p>Interfaces are how you get polymorphism and dependency inversion without inheritance. They let unrelated types be interchangeable if they share a capability.</p></div>
+  <div class="how"><h5>How</h5><p>Depend on the smallest interface you need. In TS/Java/Go declare it; in Python/Ruby just call the methods (or use a <code>Protocol</code>/typing for clarity).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Capability, not class family</div><pre>   report.writeTo(w: Writer)      Writer = { write(bytes): void }
+                                       ▲          ▲          ▲
+                                  FileWriter  S3Writer  BufferWriter (tests)
+   these share NO base class — only a shape. structural typing (Go/TS) &amp;
+   duck typing (Python/Ruby) accept any of them.</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Go interfaces are satisfied by shape:</b> a type implements <code>io.Writer</code> just by having a <code>Write</code> method — no <code>implements</code> keyword. TypeScript's structural typing is the same: match the shape, match the type. Capability over lineage.</div></div>
+<div class="analogy two"><span class="ic">🦆</span><div><b>Ruby/Python duck typing:</b> you don't ask "are you a Writer?"; you call <code>.write</code>. Rack apps are "anything responding to <code>call(env)</code>." The contract is the method set, enforced by usage, not a class hierarchy.</div></div>
+
+<div class="code"><div class="code-label">Depend on a capability; pass anything that has it</div><pre class="js">interface Writer { write(chunk: Uint8Array): void }     // TS: structural
+
+function writeReport(rows: Row[], out: Writer) {         // depends on capability
+  for (const r of rows) out.write(encode(r))
+}
+// all satisfy Writer by SHAPE — no shared base class:
+writeReport(rows, fileWriter)     // a file
+writeReport(rows, s3Writer)       // an S3 multipart upload
+writeReport(rows, bufferWriter)   // in-memory, for a unit test</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Say what you <i>need</i> ("something I can write bytes to"), not what type it must be. Then any object that can do that job fits — a file, a cloud upload, a fake for testing — even if they're otherwise completely unrelated. You care that it can do the job, not what family it comes from.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Go's <code>io.Reader</code>/<code>io.Writer</code></b> (the whole stdlib composes on them), <b>Rack/WSGI</b> ("an app is anything responding to <code>call</code>"), TypeScript structural typing, Python <code>typing.Protocol</code> (e.g. <code>SupportsRead</code>), Java <code>Comparable</code>/<code>Iterable</code>, the <code>Repository</code> interface over any datastore. Small capability interfaces are the glue of every real codebase.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Define interfaces from the <b>consumer's</b> need, kept small (topic 16)</li>
+<li>Use structural/duck typing to make unrelated types interchangeable</li>
+<li>Accept the interface, return the concrete type (be liberal in, specific out)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Create huge "kitchen-sink" interfaces implementers barely use</li>
+<li>Add an interface for a class that will only ever have one implementation and no test double</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> an interface is a <b>behavioral</b> contract, not just a method-signature list. Duck typing only being about the <i>shape</i> is a trap: two objects with a <code>read()</code> method that behave completely differently (one returns bytes, one returns a promise, one blocks) aren't really interchangeable. The compiler checks the shape; <i>you</i> must ensure the semantics match, or you get runtime surprises the type-checker waved through.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t8">
+<summary><span class="num">08</span><span class="ttl">Value objects vs entities</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> two users named "Alex Kim" are <i>different people</i> even with identical data — a <code>User</code> has <b>identity</b> (an id). But two <code>Money(10, 'USD')</code> are <i>the same</i> — $10 is $10; it has no identity, just value. Modeling these two kinds differently prevents a huge class of bugs.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>An <b>entity</b> has a distinct <b>identity</b> that persists through changes (a <code>User</code>, <code>Order</code>). A <b>value object</b> is defined only by its <b>attributes</b> and is interchangeable (<code>Money</code>, <code>Email</code>, <code>DateRange</code>).</p></div>
+  <div class="why"><h5>Why</h5><p>Value objects make illegal states unrepresentable (a valid <code>Email</code> can't be malformed), are safely shareable when immutable, and move scattered rules (currency math) into one place.</p></div>
+  <div class="how"><h5>How</h5><p>Entities: compare by id, mutate carefully. Value objects: compare by value, make immutable, validate in the constructor, add domain methods (<code>Money.add</code>).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Identity vs value</div><pre>   ENTITY (compare by id):          VALUE OBJECT (compare by value):
+   User#42 ≠ User#43                 Money(10,USD) == Money(10,USD)
+   (even if same name/email)         (interchangeable; no identity)
+   mutable, tracked over time        immutable, validated on creation
+   examples: User, Order, Account    examples: Money, Email, Color, DateRange</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>A bank note vs a bank account:</b> two $10 notes are interchangeable (value object) — you don't care <i>which</i> $10 you have. Your account is an entity — there's exactly one, tracked by number, and its balance changes over time. Money in your domain is the note; the account is the entity.</div></div>
+<div class="analogy two"><span class="ic">📧</span><div><b><code>Email</code> as a value object:</b> instead of passing raw <code>string</code> everywhere and validating in 20 places, an <code>Email</code> value object validates once on creation — an <code>Email</code> in your system is <i>always</i> well-formed. Illegal states become unrepresentable.</div></div>
+
+<div class="code"><div class="code-label">A validated, immutable Money value object</div><pre class="js">class Money {                                  // VALUE OBJECT
+  private constructor(readonly cents: number, readonly currency: string) {}
+  static of(amount: number, currency: string): Money {
+    if (!Number.isInteger(amount * 100)) throw new Error('sub-cent amount')
+    return new Money(Math.round(amount * 100), currency)   // validate on creation
+  }
+  add(o: Money): Money {
+    if (o.currency !== this.currency) throw new Error('currency mismatch')
+    return new Money(this.cents + o.cents, this.currency)  // returns a NEW Money
+  }
+  equals(o: Money){ return this.cents === o.cents &amp;&amp; this.currency === o.currency }
+}
+// Money(10,USD).equals(Money(10,USD)) === true  — value equality, not reference</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Some things are "which one" (a specific person, order, account) — they have an ID and you track them over time. Other things are just "what value" (ten dollars, an email address, a color) — any two with the same contents are the same. Modeling money as a proper value (that knows its own rules) beats passing raw numbers and re-checking currency everywhere.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Domain-Driven Design</b> is built on this split. Stripe models <code>Money</code>/amounts+currency as values; <code>java.time.LocalDate</code>, <code>UUID</code>, <code>URI</code>, .NET <code>DateTimeOffset</code>, and Rust/Kotlin/Scala/Java <code>record</code>/<code>data class</code> are value objects. Your <code>User</code>, <code>Order</code>, <code>Subscription</code> are entities. Using a <code>Money</code> type instead of <code>float</code> also dodges floating-point money bugs.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Make value objects immutable, self-validating, and compared by value</li>
+<li>Give value objects domain behavior (<code>Money.add</code>, <code>DateRange.overlaps</code>)</li>
+<li>Compare entities by identity, not by their fields</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Pass raw <code>string</code>/<code>float</code> for money, emails, or dates and re-validate everywhere</li>
+<li>Give a value object an id or mutable state — that turns it into a confused entity</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> comparing <b>entities by their attributes</b> is a classic bug — two loaded copies of <code>User#42</code> with slightly stale fields would compare "unequal" and you'd double-insert or miss an update. Entities compare by <b>id</b>. Conversely, comparing value objects by <b>reference</b> (<code>===</code> on two <code>Money</code> instances) is wrong — they should be equal by value. Pick the right equality for the kind of object, or persistence and caching logic breaks quietly.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t9">
+<summary><span class="num">09</span><span class="ttl">Immutability — objects that don't change under you</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you pass a <code>Config</code> object into ten components; one of them mutates a field, and now the other nine see a value they never set — a heisenbug you'll chase for a day. <b>Immutable</b> objects can't be changed after creation, so "who mutated this?" stops being a question.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>An <b>immutable</b> object's state is fixed at construction. "Changing" it produces a <b>new</b> object (a copy with the tweak), leaving the original intact.</p></div>
+  <div class="why"><h5>Why</h5><p>Immutable objects are safe to share, cache, and use across threads without locks; they can't be corrupted by a distant caller; and they make code easier to reason about.</p></div>
+  <div class="how"><h5>How</h5><p>Freeze/readonly the fields; return new instances from "mutators" (<code>withStatus</code>). Make value objects immutable by default.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Copy-on-change, not mutate-in-place</div><pre>   ❌ shared mutable:                 ✅ immutable:
+   cfg.timeout = 5   (component A)     cfg2 = cfg.with({ timeout: 5 })
+        │  now B, C, D see 5               │  cfg is UNCHANGED; A uses cfg2
+   spooky action at a distance         no shared-state surprises, thread-safe</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Git commits are immutable:</b> you never edit a commit; you make a new one on top. That's why history is trustworthy and branches can share commits safely. Immutable objects give your data the same guarantee — a reference you hold can never change out from under you.</div></div>
+<div class="analogy two"><span class="ic">⚛️</span><div><b>React state must be immutable:</b> you don't <code>state.items.push()</code>; you set <code>[...state.items, x]</code>. React relies on <i>new references</i> to detect changes. Redux, immer, and Recoil are entire ecosystems built on "never mutate; produce a new value."</div></div>
+
+<div class="code"><div class="code-label">"Change" returns a new object</div><pre class="js">class Config {
+  constructor(readonly timeout: number, readonly retries: number) {}
+  with(patch: Partial&lt;Config&gt;): Config {                 // returns a NEW Config
+    return new Config(patch.timeout ?? this.timeout,
+                      patch.retries ?? this.retries)
+  }
+}
+const base = new Config(30, 3)
+const fast = base.with({ timeout: 5 })   // base is untouched; fast is separate
+// safe to pass `base` to ten components — none can mutate what another sees</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Make objects that can't be edited after you make them. To "change" one, you make a fresh copy with the change — the old one stays exactly as it was. That way, if you hand the same object to lots of code, none of them can secretly alter it and confuse the others. It's like sharing a photocopy instead of the original.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>React/Redux/immer</b> state, <b>Git</b> objects, Java <code>String</code>/<code>record</code>, Kotlin <code>val</code>+<code>data class</code>, Scala/Clojure persistent collections, Rust's ownership (immutable by default), Python <code>frozen dataclass</code>/tuples, functional cores in event-sourced systems. Immutability is also why value objects (topic 8) are safe to share and why concurrency gets dramatically simpler.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Make value objects and config immutable; return new instances from "mutators"</li>
+<li>Use <code>readonly</code>/<code>final</code>/<code>val</code> and freeze where the language allows</li>
+<li>Lean on immutability to make sharing and concurrency safe</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Mutate objects you've handed to other code, or React/Redux state</li>
+<li>Assume <code>readonly</code> is deep — a readonly field can still point to a mutable array (topic 20)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <b>shallow</b> immutability lies. <code>readonly items: Item[]</code> stops you reassigning <code>items</code>, but <code>obj.items.push(x)</code> still works — the array it points to is mutable. Same with <code>Object.freeze</code> (one level deep). For real immutability, freeze deeply or use persistent/immutable collections. A "frozen" object that hands out a mutable inner array is exactly the bug immutability was supposed to prevent.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t10">
+<summary><span class="num">10</span><span class="ttl">Coupling &amp; cohesion — the two dials</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you change how the <code>PricingService</code> rounds cents, and suddenly the invoice PDF, the emailer, and three tests break. That's high <b>coupling</b> — too many things depend on one thing's details. Meanwhile a "UserService" that also sends email, resizes avatars, and talks to Stripe has low <b>cohesion</b> — it does unrelated jobs. These two dials predict how much a change hurts.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Coupling</b> = how much modules depend on each other (want it <b>low</b>). <b>Cohesion</b> = how focused a module is on one job (want it <b>high</b>).</p></div>
+  <div class="why"><h5>Why</h5><p>Low coupling + high cohesion = changes stay local and modules are understandable/testable in isolation. The opposite is a codebase where every change is scary.</p></div>
+  <div class="how"><h5>How</h5><p>Depend on small interfaces (lowers coupling); group things that change together and split things that don't (raises cohesion). This is the goal behind SOLID (Part III).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The target quadrant</div><pre>              HIGH cohesion (focused)      LOW cohesion (grab-bag)
+  LOW    │  ✅ the goal:                 │  parts don't belong together
+  coupling│    small, focused, isolated  │  but at least they're independent
+  ────────┼─────────────────────────────┼──────────────────────────────
+  HIGH   │  focused but entangled;      │  ❌ the nightmare: a "God object"
+  coupling│    a change here ripples      │  that does everything and everyone
+         │                              │  depends on (Big Ball of Mud)</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Microservice boundaries are this exact tradeoff:</b> a well-bounded service is highly cohesive (owns one capability) and loosely coupled (talks over a small API). A "distributed monolith" is the failure mode — services split physically but still tightly coupled, so one change means coordinating five deploys.</div></div>
+<div class="analogy two"><span class="ic">📦</span><div><b>A good module is a good npm package:</b> it does one thing (cohesion) and has a small, stable public API and few dependencies (low coupling). You can upgrade it without your whole app trembling.</div></div>
+
+<div class="code"><div class="code-label">Lower coupling by depending on a small interface</div><pre class="js">// ❌ high coupling: Checkout knows the concrete PricingService + its rounding
+class Checkout { constructor(private pricing: PricingService) {} }
+
+// ✅ lower coupling: Checkout depends on a tiny interface it actually needs
+interface Priced { totalFor(order: Order): Money }
+class Checkout { constructor(private pricing: Priced) {} }
+// now PricingService can change its internals freely; Checkout only knows totalFor
+// ✅ higher cohesion: move avatar-resize + email OUT of "UserService" (topic 13)</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Two questions decide how painful your code is to change. <b>Coupling:</b> how many other things break when you touch this one? (Fewer is better.) <b>Cohesion:</b> does this thing do one clear job, or a random pile of jobs? (One is better.) Aim for pieces that each do one thing and barely depend on each other — then changes stay small and local.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>These are <i>the</i> metrics behind good architecture everywhere: microservice/bounded-context design, module boundaries, "package by feature not by layer," the "distributed monolith" anti-pattern, and why teams split a God <code>UserService</code>. SOLID (Part III), the Law of Demeter (topic 11), and dependency injection (topic 18) are all techniques to push coupling down and cohesion up.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Depend on small interfaces; group code that changes together</li>
+<li>Split a class the moment it's doing two unrelated jobs</li>
+<li>Measure "if I change X, what else must change?" — keep the blast radius small</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Let a "manager"/"service"/"util" class accumulate unrelated responsibilities</li>
+<li>Wire modules to each other's internals instead of their public contracts</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> you can lower coupling <i>too</i> aggressively and shatter cohesion — over-abstracting one clear concept into a dozen tiny interfaces and indirection layers ("lasagna code") makes the system just as hard to follow as tight coupling did. The target is <b>both</b> dials at once: focused pieces with thin connections. Chasing one metric while ignoring the other trades one kind of mess for another.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t11">
+<summary><span class="num">11</span><span class="ttl">Law of Demeter — don't reach through objects</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you write <code>order.getCustomer().getAddress().getCountry().getCode()</code>. It works — until <code>Address</code> changes shape, and now this "train wreck" breaks in every place you reached through. The Law of Demeter says: talk only to your <b>immediate</b> collaborators, not to their internals.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>The <b>Law of Demeter</b> ("only talk to your friends"): a method should call methods on <b>itself, its parameters, objects it creates, and its direct fields</b> — not reach through a chain of getters.</p></div>
+  <div class="why"><h5>Why</h5><p>Chains couple you to the <i>structure</i> of objects two or three hops away. Any of them changing shape breaks you. Short reach = low coupling.</p></div>
+  <div class="how"><h5>How</h5><p>Ask the direct collaborator for what you need (<code>order.shippingCountry()</code>) and let <i>it</i> do the reaching. Add a method instead of exposing a chain.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Train wreck vs one call to a friend</div><pre>  ❌ a.getB().getC().getD().value    ← knows the shape of B, C, and D
+       breaks if ANY of B/C/D changes structure
+
+  ✅ a.value()                        ← 'a' fetches it internally
+       you depend only on 'a' — B/C/D can be refactored freely</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>A REST API shouldn't leak its internal joins:</b> you call <code>GET /orders/42/shipping-country</code>, not <code>GET /orders/42</code> then dig into <code>customer.address.country.code</code> client-side. The endpoint hides the traversal. Demeter is that principle inside your objects — ask for the answer, not the path to it.</div></div>
+<div class="analogy two"><span class="ic">🚂</span><div><b>The "train wreck" name is literal:</b> <code>a.b.c.d</code> looks like coupled train cars. Pull the front and the whole thing derails. One method call is a single, decoupled request.</div></div>
+
+<div class="code"><div class="code-label">Ask the friend; don't reach past it</div><pre class="js">// ❌ Demeter violation — Checkout knows Customer→Address→Country shape
+const code = order.getCustomer().getAddress().getCountry().getCode()
+
+// ✅ give Order the responsibility; callers stay ignorant of the chain
+class Order {
+  shippingCountry(): string {          // Order talks to ITS friend, Customer
+    return this.customer.shippingCountryCode()
+  }
+}
+const code = order.shippingCountry()   // Checkout depends only on Order
+// now Customer/Address/Country can be refactored without touching Checkout</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't reach through one object to grab something deep inside another. If you need your friend's friend's phone number, <b>ask your friend</b> — don't rummage through their contacts. That way, if your friend reorganizes their contacts, you don't even notice. In code: call one method that gives you the answer, instead of chaining <code>.this.that.other</code>.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Rails encourages <code>delegate :country_code, to: :address</code> exactly to avoid these chains. Linters (RuboCop, some ESLint rules) flag long method chains. GraphQL resolvers and BFF (backend-for-frontend) layers exist partly so clients ask for a shaped answer instead of traversing the graph. "Tell, don't ask" (topic 12) is the sibling principle.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Add a method on the direct collaborator that returns what you need</li>
+<li>Use delegation (<code>delegate ... to:</code>) to expose deep values cleanly</li>
+<li>Let objects do their own traversals internally</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Chain getters across three+ objects in caller code</li>
+<li>Expose internal structure just so callers can walk it</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> Demeter is a heuristic, not a law of physics — <b>fluent builders</b> and <b>collection pipelines</b> chain on purpose (<code>query.where(...).orderBy(...).limit(...)</code>, <code>arr.map().filter().reduce()</code>) and that's fine, because each call returns the <i>same kind</i> of object (a builder, a stream), not a reach into unrelated internals. The smell is chaining across <i>different</i> objects' structure. Don't cargo-cult "no dots" onto fluent APIs.</div>
+</div>
+</details>
+
+<details class="card fe-card" id="t12">
+<summary><span class="num">12</span><span class="ttl">Tell, don't ask</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you write <code>if (account.getBalance() &gt;= amount) account.setBalance(account.getBalance() - amount)</code>. You <i>asked</i> for the balance, made the decision outside, and wrote it back — the account's own rule (no overdraft) now lives in the caller, and it'll be duplicated (and violated) elsewhere. <b>Tell</b> the account: <code>account.withdraw(amount)</code>.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Tell, don't ask</b>: instead of pulling data out of an object to make a decision, <b>tell the object what you want done</b> and let it decide, using its own encapsulated rules.</p></div>
+  <div class="why"><h5>Why</h5><p>It keeps behavior with the data it needs, so rules aren't duplicated across callers and can't be bypassed. It's encapsulation (topic 2) in action.</p></div>
+  <div class="how"><h5>How</h5><p>Replace "get state → branch → set state" in the caller with a single intention-revealing method on the object that owns the state.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Move the decision into the object</div><pre>  ❌ ASK:                              ✅ TELL:
+  if (acct.getBalance() >= amt)         acct.withdraw(amt)
+     acct.setBalance(bal - amt)              │  overdraft rule lives HERE, once
+  else throw ...                             │  every caller gets it for free
+  (rule copied into every caller)       throws InsufficientFunds internally</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>A good API endpoint is "tell":</b> you <code>POST /accounts/42/withdraw</code> with an amount; the server enforces the rules. You don't <code>GET</code> the balance, decide on the client, and <code>PUT</code> a new balance — that would put business rules in every client. Objects deserve the same respect as services.</div></div>
+<div class="analogy two"><span class="ic">🎯</span><div><b>Delegating to a specialist:</b> you tell the accountant "file my taxes," you don't ask for the tax code and compute it yourself. The object with the data and the rules is the specialist — let it do the work.</div></div>
+
+<div class="code"><div class="code-label">Tell the object; the rule stays in one place</div><pre class="js">// ❌ ask: caller pulls state, decides, writes back — rule leaks + duplicates
+if (account.getBalance() &gt;= amount) {
+  account.setBalance(account.getBalance() - amount)
+} else { throw new Error('insufficient funds') }
+
+// ✅ tell: the account owns the decision and its invariant
+class Account {
+  #balance: Money
+  withdraw(amount: Money) {
+    if (this.#balance.lessThan(amount)) throw new InsufficientFunds()
+    this.#balance = this.#balance.subtract(amount)     // rule enforced HERE
+  }
+}
+account.withdraw(amount)   // every caller is safe; no overdraft logic to copy</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't yank an object's data out, make the decision yourself, and shove the result back — that scatters the rules and lets bugs sneak in. Instead, <b>tell the object what you want</b> ("withdraw $50") and let it apply its own rules. The object that owns the data should own the decisions about it.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Rich domain models in DDD, aggregate roots that expose behaviors (<code>order.cancel()</code>, <code>subscription.renew()</code>) instead of setters, state machines that expose transitions not raw state, and command handlers in CQRS. The opposite — getter/setter-driven "ask" code — is the <b>anemic domain model</b> anti-pattern (topic 19). Well-designed SDKs (Stripe, AWS) are "tell": <code>charge.refund()</code>, not "read fields, compute, write back."</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Put the decision on the object that owns the data (<code>withdraw</code>, <code>cancel</code>)</li>
+<li>Expose intention-revealing behaviors, not raw getters/setters</li>
+<li>Let invariants live in the one method that changes the state</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Pull state out, branch in the caller, and write it back</li>
+<li>Duplicate a business rule across every place that touches an object</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> "tell, don't ask" isn't absolute — <b>queries</b> (reads that don't change state) are legitimately "ask" (<code>order.total()</code>, <code>cart.isEmpty()</code>), and reporting/serialization genuinely needs to read fields. The principle targets <i>decisions that mutate state</i>: don't make those outside the object. Taken too literally it pushes you toward objects with no readable state at all, which fights reporting and debugging. Tell for commands; ask for queries.</div>
+</div>
+</details>
+
+<div class="part api">Part III · <span>SOLID — five principles, five real refactors</span></div>
+
+<details class="card api-card" id="t13">
+<summary><span class="num">13</span><span class="ttl">Single Responsibility (SRP) — one reason to change</span><span class="star">★ SOLID</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a <code>UserService</code> that registers users, hashes passwords, sends the welcome email, resizes the avatar, <i>and</i> writes an audit log. Every one of those concerns changes for a different reason and a different team — so this one class is edited constantly and its tests are a nightmare. SRP says: split it so each class has <b>one reason to change</b>.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>SRP</b>: a class should have <b>one responsibility</b> — one axis of change, one reason to be modified. (Not "one method"; one <i>concern</i>.)</p></div>
+  <div class="why"><h5>Why</h5><p>A class touched by five teams for five reasons is a merge-conflict magnet and can't be tested in isolation. One reason to change = small blast radius, easy tests.</p></div>
+  <div class="how"><h5>How</h5><p>List a class's reasons to change. If there's more than one (persistence, email, image processing…), extract each into its own collaborator and inject them.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Split the God service by reason-to-change</div><pre>  ❌ one class, five reasons to change:      ✅ one reason each:
+     UserService                              Registration ── uses ──►
+       register()   (product rules)             UserRepository  (persistence)
+       hashPassword() (security)                 PasswordHasher  (security)
+       sendWelcome()  (marketing)                Mailer          (comms)
+       resizeAvatar() (media)                    ImageService    (media)
+       writeAudit()   (compliance)               AuditLog        (compliance)
+   edited by 5 teams, untestable              each swappable + unit-testable</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Microservices apply SRP at the org level:</b> the billing service changes for billing reasons, the search service for search reasons — different teams, different deploy cadences. A God class is a monolith's version of the same coupling: everyone editing one file.</div></div>
+<div class="analogy two"><span class="ic">🔧</span><div><b>Unix philosophy:</b> "do one thing well." <code>grep</code> searches, <code>sort</code> sorts, <code>wc</code> counts. You compose them. A class that greps <i>and</i> sorts <i>and</i> counts is the thing Unix deliberately avoided.</div></div>
+
+<div class="code"><div class="code-label">One orchestrator, single-purpose collaborators</div><pre class="js">// ✅ Registration has ONE job: orchestrate the sign-up flow
+class Registration {
+  constructor(
+    private users: UserRepository,   // persistence changes here
+    private hasher: PasswordHasher,  // security changes here
+    private mailer: Mailer,          // comms changes here
+    private audit: AuditLog,         // compliance changes here
+  ) {}
+  async register(email: Email, password: string) {
+    const user = User.create(email, await this.hasher.hash(password))
+    await this.users.save(user)
+    await this.mailer.sendWelcome(user)   // swap SES→SendGrid without touching this
+    this.audit.record('user.registered', user.id)
+    return user
+  }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't let one class become the person who cooks, cleans, drives, and does taxes. Give each job to someone who only does that job. Then when the tax law changes, you only retrain the tax person — you don't risk breaking dinner. In code: split a class the moment it changes for more than one reason.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>The reason codebases separate <b>controllers / services / repositories</b>, why Rails splits models, mailers, jobs, and serializers, and why "fat controller / fat model" is a named smell. Hexagonal / clean architecture is SRP taken to the module level. Every "extract class" refactor in your IDE exists to serve SRP.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Ask "what are this class's reasons to change?" — aim for one</li>
+<li>Extract persistence, comms, and formatting into their own collaborators</li>
+<li>Keep an orchestrator thin — it wires steps, it doesn't implement them</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Let "Service"/"Manager"/"Helper" classes accrete unrelated duties</li>
+<li>Split so finely that one logical operation is scattered across ten classes</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> SRP is about <b>reasons to change</b>, not line count or method count. A cohesive <code>Money</code> class with fifteen methods that all serve "represent money" has one responsibility and is fine; a two-method class that both saves to the DB <i>and</i> formats HTML has two. Over-applying SRP by counting methods leads to anemic, fragmented objects (topic 19) and "lasagna" indirection. Split by concern, not by size.</div>
+</div>
+</details>
+
+<details class="card api-card" id="t14">
+<summary><span class="num">14</span><span class="ttl">Open/Closed (OCP) — extend without editing</span><span class="star">★ SOLID</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> adding a new payment method means editing a giant <code>switch (method)</code> in the middle of your checkout — and every edit risks the existing cases. OCP: code should be <b>open for extension</b> (add a new class) but <b>closed for modification</b> (don't touch the tested, working code).</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>OCP</b>: you should be able to add new behavior by <b>adding code</b> (a new class/strategy), not by <b>editing</b> existing, working code.</p></div>
+  <div class="why"><h5>Why</h5><p>Editing tested code to add a case risks regressions in every other case. Adding a class leaves the proven paths untouched — new behavior can't break old behavior.</p></div>
+  <div class="how"><h5>How</h5><p>Replace <code>switch/if</code> ladders on a type with polymorphism (topic 5): a common interface + one implementation per case, selected from a registry.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Add a class, don't edit the switch</div><pre>  ❌ closed for extension:              ✅ open for extension:
+  switch(method){                       registry[method].pay(amount)
+    case 'card':  ...                         ▲
+    case 'paypal':...                    CardPayment  PayPalPayment  ApplePay…
+    // add ApplePay → EDIT here,          add ApplePayPayment → NEW file,
+    //   risking every case above         zero edits to existing code
+  }</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Plugin architectures are OCP:</b> VS Code, ESLint, webpack, and Chrome add features via plugins you drop in — the core never gets edited to support your extension. Your payment methods should plug in the same way.</div></div>
+<div class="analogy two"><span class="ic">🔩</span><div><b>Strategy pattern is OCP in one move:</b> a family of interchangeable algorithms behind one interface. New algorithm = new class, registered — the caller and the other strategies are untouched.</div></div>
+
+<div class="code"><div class="code-label">Payment methods as pluggable strategies</div><pre class="js">interface PaymentMethod { pay(amount: Money): Promise&lt;Receipt&gt; }
+
+class CardPayment   implements PaymentMethod { async pay(a){ /* ... */ } }
+class PayPalPayment implements PaymentMethod { async pay(a){ /* ... */ } }
+// NEW requirement: Apple Pay → add ONE class, register it. Nothing else changes.
+class ApplePayPayment implements PaymentMethod { async pay(a){ /* ... */ } }
+
+const methods: Record&lt;string, PaymentMethod&gt; = {
+  card: new CardPayment(), paypal: new PayPalPayment(), applepay: new ApplePayPayment(),
+}
+function checkout(method: string, amount: Money) {
+  return methods[method].pay(amount)        // no switch to edit, ever
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>When you need to add a new option, you should be able to <b>write a new piece</b> and slot it in — not open up the working machine and rewire it, risking everything that already works. Like adding a new app to your phone instead of cracking open the operating system. New behavior arrives as a new class; the old classes never get touched.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Plugin systems (ESLint rules, webpack loaders, VS Code extensions, Rack/Express middleware), payment/shipping/tax strategy registries, serializer registries, and the Strategy/Decorator patterns. Feature-flag-gated new implementations, notification channels (topic 5), and cloud provider adapters all follow "add a class, don't edit the switch."</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Turn type-switches into a common interface + one class per case</li>
+<li>Select implementations from a registry/map, injected in</li>
+<li>Design real extension points where you know variation will happen</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Abstract <i>everything</i> up front for variation that may never come (YAGNI)</li>
+<li>Keep editing a growing <code>switch</code> every time a new case appears</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> OCP is easy to <b>over-apply</b> — building elaborate extension points for axes of change that never materialize is speculative generality, and it buries simple code under indirection. Apply OCP where you have <i>evidence</i> of variation (you've added the third payment method; you'll add more). For a stable two-case switch that hasn't changed in two years, a plain <code>if</code> is fine. Abstraction earns its keep only where change actually happens.</div>
+</div>
+</details>
+
+<details class="card api-card" id="t15">
+<summary><span class="num">15</span><span class="ttl">Liskov Substitution (LSP) — subtypes must honor the contract</span><span class="star">★ SOLID</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you have a <code>List</code> with <code>add()</code>, and you make an <code>ImmutableList</code> that <i>throws</i> on <code>add()</code>. Anywhere code expected "a List I can add to," swapping in the immutable one blows up. The subtype broke the base type's promise. LSP: a subtype must be usable <b>anywhere</b> the base type is, without surprises.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>LSP</b>: objects of a subtype must be <b>substitutable</b> for the base type without breaking correctness — same contract, no strengthened preconditions or weakened postconditions.</p></div>
+  <div class="why"><h5>Why</h5><p>Polymorphism (topic 5) only works if every implementation truly honors the shared contract. Violate LSP and callers must special-case types — defeating the whole point.</p></div>
+  <div class="how"><h5>How</h5><p>Ensure a subtype accepts everything the base accepts, returns compatible results, throws no surprise exceptions, and preserves invariants. If it can't, it's not really a subtype — rethink the hierarchy.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The classic square/rectangle &amp; read-only-list traps</div><pre>  contract of List: "after add(x), size increases by 1"
+     Array        ─► honors it            ✅ substitutable
+     ImmutableList─► throws on add()       ❌ breaks callers expecting List
+
+  contract of Rectangle: setW &amp; setH independent
+     Square ─► setW also changes H         ❌ violates Rectangle's contract
+   ⇒ Square is-NOT-a mutable Rectangle. the "is-a" was a lie.</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>An interface is a promise; a subtype co-signs it.</b> If <code>PaymentGateway.charge</code> promises "returns a receipt or throws PaymentError," a gateway that returns <code>null</code> on failure breaks every caller — even though it "implements" the interface. Co-signing means honoring the <i>behavior</i>, not just the signature.</div></div>
+<div class="analogy two"><span class="ic">📐</span><div><b>The square-rectangle problem</b> is the textbook LSP violation: a <code>Square</code> that forces width==height breaks code that sets a rectangle's width and height independently. "A square is a rectangle" is true in math but false as a mutable subtype.</div></div>
+
+<div class="code"><div class="code-label">A subtype that quietly breaks the contract</div><pre class="js">interface List&lt;T&gt; { add(x: T): void; size(): number }   // add ⇒ size grows
+
+class ArrayList&lt;T&gt; implements List&lt;T&gt; { /* honors the contract */ }
+
+class ImmutableList&lt;T&gt; implements List&lt;T&gt; {
+  add(_: T): void { throw new Error('immutable') }   // ❌ breaks add()'s promise
+  size(){ return this.items.length }
+}
+// caller: function fill(list: List&lt;number&gt;){ list.add(1) }  // trusts the contract
+fill(new ImmutableList())   // 💥 throws — LSP violated
+// fix: don't make ImmutableList a subtype of a mutable List. Use ReadonlyList.</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>If you say "this new thing is a kind of that thing," then it has to <b>work everywhere that thing works</b> — no nasty surprises. A toy car that explodes when you push it isn't really "a kind of toy car." A list that refuses to accept new items isn't really "a kind of list you can add to." If the substitution breaks callers, the "is-a" claim was wrong.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Why Java separates <code>List</code> from immutable views (and <code>Collections.unmodifiableList</code> is a documented LSP hazard), why <code>InputStream</code> subclasses must honor <code>read()</code>'s contract, and why HTTP clients that "implement" an interface but throw different exceptions cause outages. It's the deep reason "prefer composition over inheritance" (topic 6) is safe — composition never makes a false is-a claim.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Make subtypes accept everything the base accepts and return compatible results</li>
+<li>Preserve invariants and the base's exception contract</li>
+<li>If a subtype can't honor the contract, model it separately (ReadonlyList, not List)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Override a method to throw "not supported" for part of the base contract</li>
+<li>Strengthen preconditions (accept less) or weaken postconditions (deliver less)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> LSP violations are <b>silent until runtime</b> — the type-checker is happy because the <i>signatures</i> match; it's the <i>behavior</i> that diverges. That's why they surface as production incidents ("this one gateway returns null instead of throwing"), not compile errors. Whenever you catch yourself writing <code>if (x instanceof SpecialCase)</code> in a caller to work around a subtype, that's the LSP alarm: the hierarchy is lying and you're patching around it.</div>
+</div>
+</details>
+
+<details class="card api-card" id="t16">
+<summary><span class="num">16</span><span class="ttl">Interface Segregation (ISP) — small, client-specific interfaces</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a fat <code>Repository</code> interface with <code>find</code>, <code>save</code>, <code>delete</code>, <code>bulkImport</code>, <code>reindex</code>, <code>vacuum</code>… A read-only report only needs <code>find</code>, but it's now coupled to (and its test doubles must stub) a dozen methods it never calls. ISP: <b>many small interfaces</b> beat one fat one; no client should depend on methods it doesn't use.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>ISP</b>: prefer several small, role-specific interfaces over one large general-purpose one. Clients depend only on the methods they actually use.</p></div>
+  <div class="why"><h5>Why</h5><p>Fat interfaces force needless dependencies: implementers must supply methods they don't support, and test doubles must stub methods they never call. Small interfaces = low coupling.</p></div>
+  <div class="how"><h5>How</h5><p>Split by <b>consumer role</b>: <code>Reader</code>, <code>Writer</code>, <code>Reindexer</code>. A class can implement several. Callers depend on the one role they need.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Split the fat interface by role</div><pre>  ❌ fat interface:                    ✅ segregated:
+     Repository {                       interface Reader { find() }
+       find save delete                 interface Writer { save() delete() }
+       bulkImport reindex vacuum }      interface Maintenance { reindex() vacuum() }
+   report depends on ALL of it          Report depends on Reader only
+   test double must stub everything     stub one method, not twelve</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Go's stdlib is the ISP poster child:</b> tiny interfaces — <code>Reader</code>, <code>Writer</code>, <code>Closer</code> — composed as needed (<code>ReadWriteCloser</code>). Functions ask for exactly the capability they use (<code>io.Reader</code>), so almost anything can satisfy them and tests are trivial.</div></div>
+<div class="analogy two"><span class="ic">🔑</span><div><b>Least privilege for code:</b> a report that only reads shouldn't be handed <code>delete()</code> and <code>vacuum()</code> — the same instinct as not granting an app admin rights it doesn't need. Give each consumer the narrowest interface that does the job.</div></div>
+
+<div class="code"><div class="code-label">Role interfaces; a class can implement many</div><pre class="js">interface UserReader { find(id: string): Promise&lt;User | null&gt; }
+interface UserWriter { save(u: User): Promise&lt;void&gt;; delete(id: string): Promise&lt;void&gt; }
+
+class PostgresUserRepo implements UserReader, UserWriter { /* implements both */ }
+
+// the report depends ONLY on reading — trivial to test with a 1-method fake
+class UserReport { constructor(private users: UserReader) {} }
+new UserReport({ find: async () =&gt; fakeUser })   // stub ONE method, done</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't force something to depend on a huge menu when it only wants one dish. Hand each part of your code a <b>small, exact list</b> of what it needs — "you can read users," not "here are all forty things you could ever do to users." Smaller lists mean fewer things to fake in tests and fewer ways to accidentally couple to stuff you don't use.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Go's <code>io.Reader</code>/<code>io.Writer</code>/<code>io.Closer</code>, Java <code>Comparable</code>/<code>Iterable</code>/<code>AutoCloseable</code> instead of one giant interface, the CQRS split of read vs write models, and repository interfaces split into read/write roles. React's small hook contracts and TypeScript's narrow prop types are the same instinct: depend on the minimal surface.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Define interfaces from the consumer's need, sized to what it calls</li>
+<li>Let one class implement several small interfaces</li>
+<li>Split read vs write when consumers differ</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Ship one fat interface everyone implements and few fully support</li>
+<li>Force implementers into <code>throw NotImplemented</code> for methods they don't need (that's also an LSP smell)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> ISP can swing too far into <b>interface soup</b> — a one-method interface per method, so wiring anything means composing fifteen micro-interfaces. The goal is <i>cohesive roles</i> (Reader, Writer), not maximal fragmentation. Also note: a class implementing <code>throw new NotImplemented()</code> for interface methods is both an ISP violation (the interface is too fat) <i>and</i> an LSP violation (the subtype breaks the contract) — the two principles reinforce each other.</div>
+</div>
+</details>
+
+<details class="card api-card" id="t17">
+<summary><span class="num">17</span><span class="ttl">Dependency Inversion (DIP) — depend on abstractions</span><span class="star">★ SOLID</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your high-level <code>OrderService</code> directly <code>new</code>s a <code>PostgresClient</code> and <code>StripeClient</code>. Now business logic is welded to a database vendor and a payment vendor — you can't unit-test it without a real DB, and swapping either means surgery. DIP: high-level policy should depend on <b>abstractions</b>, and details should depend on those same abstractions — not the other way around.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>DIP</b>: high-level modules and low-level modules should both depend on <b>abstractions</b> (interfaces), not on each other's concretions. The direction of the dependency is "inverted" toward the interface.</p></div>
+  <div class="why"><h5>Why</h5><p>It decouples your business logic from databases, vendors, and frameworks — so you can test with fakes and swap implementations. It's the principle behind dependency injection (topic 18) and clean architecture.</p></div>
+  <div class="how"><h5>How</h5><p>Define the interface your policy needs (<code>OrderRepository</code>, <code>PaymentGateway</code>) <b>in the domain</b>; implement it in the infrastructure layer; inject the implementation at the edge.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Both sides point at the interface the domain owns</div><pre>  ❌ high-level depends on low-level:       ✅ inverted — both depend on abstraction:
+     OrderService ──► PostgresClient          OrderService ──► «OrderRepository»
+     OrderService ──► StripeClient                                    ▲
+     (business logic welded to vendors)        PostgresOrderRepo ─────┘ (implements)
+                                               StripeGateway ─► «PaymentGateway» ◄─ OrderService
+   domain now owns the interfaces; infra plugs in underneath. testable, swappable.</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Clean/Hexagonal architecture is DIP as a blueprint:</b> the domain core defines "ports" (interfaces); databases, queues, and HTTP are "adapters" that implement them. Dependencies point <i>inward</i>, toward the domain — so the core never imports a framework.</div></div>
+<div class="analogy two"><span class="ic">🔌</span><div><b>A wall socket is an inverted dependency:</b> your appliance depends on the <i>socket standard</i>, and the power plant also targets that standard. Neither depends on the other's internals. Your <code>OrderService</code> and Postgres both target the <code>OrderRepository</code> interface.</div></div>
+
+<div class="code"><div class="code-label">Domain owns the interface; infra implements it</div><pre class="js">// domain layer — defines what it NEEDS, depends on nothing concrete
+interface OrderRepository { save(o: Order): Promise&lt;void&gt;; byId(id: string): Promise&lt;Order&gt; }
+interface PaymentGateway  { charge(a: Money, tok: string): Promise&lt;Receipt&gt; }
+
+class OrderService {
+  constructor(private orders: OrderRepository, private pay: PaymentGateway) {}  // abstractions only
+  async place(order: Order, token: string) {
+    await this.pay.charge(order.total(), token)
+    await this.orders.save(order)
+  }
+}
+// infra layer — details depend on the domain's abstraction:
+class PostgresOrderRepo implements OrderRepository { /* SQL */ }
+class StripeGateway     implements PaymentGateway  { /* Stripe SDK */ }
+// tests inject fakes; prod injects the real ones. OrderService never changes.</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Your important business code shouldn't be glued to a specific database or payment company. Instead, it says "I need something that can save orders and something that can charge cards" — a <b>job description</b> — and someone hands it a real worker at startup. That means you can hand it a pretend worker for testing, or swap the real one, without rewriting the business rules.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Every serious backend.</b> Spring's <code>@Autowired</code>, .NET's built-in DI container, NestJS providers, Rails' dependency-injection-by-convention, Go's "accept interfaces, return structs." Hexagonal/Clean/Onion architecture, the Repository pattern, and testable code that swaps a real DB for an in-memory fake all <i>are</i> DIP. It's the backbone of topic 18.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Define the interfaces your domain needs, in the domain</li>
+<li>Implement them in infrastructure; inject at the composition root (topic 18)</li>
+<li>Keep frameworks and vendors at the edges, not in your business logic</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li><code>new</code> a database/vendor client inside high-level business logic</li>
+<li>Let domain code <code>import</code> a framework or SDK type</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> DIP inverts a dependency; it doesn't mean "wrap literally everything in an interface." An interface with <b>exactly one implementation that will never have a test double or an alternative</b> is just ceremony — it adds indirection without buying decoupling. Invert the dependencies that cross a <i>meaningful boundary</i> (DB, payment vendor, external API, the seams you'll test or swap). For a pure internal helper, a direct call is clearer. DIP is about boundaries, not blanket abstraction.</div>
+</div>
+</details>
+
+<div class="part db">Part IV · <span>Production OOP</span></div>
+
+<details class="card db-card" id="t18">
+<summary><span class="num">18</span><span class="ttl">Dependency injection — wiring at the edge</span><span class="star">★ the pattern</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> DIP (topic 17) told you to depend on interfaces. <b>Dependency injection</b> is the mechanic: instead of a class building its own collaborators (<code>this.db = new PostgresClient()</code>), it <b>receives</b> them — usually via the constructor — so the concrete choices are made in one place at startup.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>DI</b> = a class is <b>given</b> its dependencies rather than creating them. A "composition root" at the app's edge builds the real objects and wires them together.</p></div>
+  <div class="why"><h5>Why</h5><p>It makes classes testable (inject fakes), swappable (inject a different impl), and honest about what they need (the constructor lists it). No hidden globals.</p></div>
+  <div class="how"><h5>How</h5><p>Take collaborators as constructor params. Assemble the graph once in <code>main</code>/bootstrap (or a DI container). Never <code>new</code> infrastructure deep inside business logic.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Construct the graph once, at the edge</div><pre>   main() / bootstrap  ── the composition root ──┐
+     const db   = new PostgresOrderRepo(pool)    │  concrete choices live HERE
+     const pay  = new StripeGateway(key)         │
+     const svc  = new OrderService(db, pay)  ◄───┘  everything below gets injected
+   tests: new OrderService(fakeRepo, fakePay)   ← same class, fake collaborators</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>DI is "don't call us, we'll call you" (Hollywood principle):</b> a class declares what it needs; the framework/root supplies it. Spring, Angular, NestJS, and .NET all have containers that read constructor params and hand over the wired objects.</div></div>
+<div class="analogy two"><span class="ic">🧪</span><div><b>It's what makes unit tests fast:</b> inject an in-memory repo and a fake clock, and your business logic runs in microseconds with no database, no network, no real time. Untestable code is almost always code that <code>new</code>s its own dependencies.</div></div>
+
+<div class="code"><div class="code-label">Constructor injection + a composition root</div><pre class="js">// business logic asks for what it needs — builds nothing concrete
+class OrderService {
+  constructor(private orders: OrderRepository,
+              private pay: PaymentGateway,
+              private clock: Clock) {}          // even time is injected → testable
+}
+
+// composition root (main.ts) — the ONE place concretes are chosen
+const pool = new Pool(process.env.DATABASE_URL)
+const service = new OrderService(
+  new PostgresOrderRepo(pool),
+  new StripeGateway(process.env.STRIPE_KEY),
+  new SystemClock(),
+)
+// test: new OrderService(new InMemoryRepo(), new FakeGateway(), new FixedClock('2026-01-01'))</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't let a class secretly go build its own tools — <b>hand it the tools</b> when you create it. Then in tests you can hand it pretend tools, and in production the real ones, without changing the class. All the "which real tool" decisions get made in one spot when the app boots, instead of being scattered and hidden inside every class.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span><b>Spring</b> (<code>@Autowired</code>), <b>.NET</b> <code>IServiceCollection</code>, <b>NestJS</b>/<b>Angular</b> providers, Google <b>Guice</b>, Dagger, and "wire it in <code>main</code>" in Go/Rust. Injecting a <code>Clock</code> is how you test time-dependent code; injecting a <code>Repository</code> is how you test without a DB. It's the runtime realization of DIP (topic 17).</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Take dependencies via the constructor; list them explicitly</li>
+<li>Build the object graph once at a composition root</li>
+<li>Inject the clock, random, and config too — anything nondeterministic</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Reach for global singletons or <code>new</code> infrastructure inside methods</li>
+<li>Use a service locator that hides what a class actually depends on</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> DI is a <b>principle</b>, not a framework — plain constructor parameters wired in <code>main</code> <i>are</i> dependency injection, and for many apps that's all you need. Heavy DI containers can hide the object graph behind annotations and magic, turning "what depends on what?" into a runtime mystery and slowing startup. Reach for a container when the graph is genuinely large; otherwise manual wiring is clearer. And don't confuse DI (a pattern) with a DI container (one tool for it).</div>
+</div>
+</details>
+
+<details class="card db-card" id="t19">
+<summary><span class="num">19</span><span class="ttl">Anemic domain model — the anti-pattern</span><span class="star">⚠ smell</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your <code>Order</code> is nothing but public fields and getters/setters, and all the real logic — totals, discounts, state transitions — lives in a giant <code>OrderService</code>. That's the <b>anemic domain model</b>: objects that hold data but have no behavior, so encapsulation is gone and rules leak into procedural service code.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>An <b>anemic domain model</b> is objects reduced to data bags (fields + getters/setters) with all behavior pushed into separate "service" classes — OOP in name only.</p></div>
+  <div class="why"><h5>Why</h5><p>It re-scatters rules (violating "tell, don't ask" and encapsulation), so invariants get bypassed and duplicated. It's the default drift in many codebases — worth recognizing.</p></div>
+  <div class="how"><h5>How</h5><p>Move behavior <b>onto</b> the object that owns the data: <code>order.applyDiscount()</code>, <code>order.place()</code>. Keep services thin, for orchestration across aggregates only.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Behavior belongs on the data it guards</div><pre>  ❌ anemic:                              ✅ rich:
+     Order { get/set items, status }       Order {
+     OrderService {                          addItem() place() applyDiscount()
+       calcTotal(order)                      total()   // rules live WITH the data
+       applyDiscount(order)                }
+       place(order) }                      OrderService: thin, cross-aggregate only
+   rules far from data, easily bypassed   invariants enforced in one place</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>It's a database table with a pile of stored procedures elsewhere:</b> the row has no behavior; all logic lives in procedures that any caller can skip. Rich models put the rules on the row itself — you can't get an invalid order because <code>Order</code> won't build one.</div></div>
+<div class="analogy two"><span class="ic">🩸</span><div><b>"Anemic" = no blood/behavior.</b> Martin Fowler named it a smell precisely because it looks like OOP (classes! objects!) but throws away the main benefit — putting behavior next to data. It's procedural code wearing objects as a costume.</div></div>
+
+<div class="code"><div class="code-label">From data bag to behavior-owning object</div><pre class="js">// ❌ anemic: Order is a struct; OrderService holds the rules
+class Order { items: LineItem[] = []; status = 'open'; discount = 0 }
+class OrderService {
+  applyDiscount(o: Order, pct: number){ o.discount = pct }        // any caller, any value
+  place(o: Order){ o.status = 'placed' }                          // no invariant check
+}
+
+// ✅ rich: rules live on Order; illegal states are unreachable
+class Order {
+  applyDiscount(pct: Percent){ /* validate 0–100, not on placed order */ }
+  place(){ if (this.items.length === 0) throw new EmptyOrder(); this.status = 'placed' }
+  total(): Money { /* the one definition */ }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>If your objects are just boxes of data and <i>all</i> the thinking happens in separate "manager" classes, you've built pretend-OOP — the objects can't protect their own rules, so anyone can set them to nonsense. Put the behavior back <b>on</b> the object: an order should know how to add items and check out correctly, not sit there dumbly while a service pokes at its fields.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Extremely common in enterprise Java/C# and in codebases that lean on ORMs as pure data mappers. Domain-Driven Design's <b>aggregates</b> and <b>rich domain models</b> are the deliberate cure; Fowler's "AnemicDomainModel" essay named it. The tell: fat <code>*Service</code>/<code>*Manager</code> classes and entities that are all getters/setters. (Note: it's a legitimate style for simple CRUD — see topic 24.)</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Put behavior on the entity/value object that owns the data</li>
+<li>Keep services thin — orchestration across aggregates, not business rules</li>
+<li>Expose intention-revealing methods, not setters</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Build entities that are only fields + getters/setters with logic elsewhere</li>
+<li>Let <code>*Service</code> classes become the real home of every rule</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> anemic isn't <i>always</i> wrong — for thin CRUD, DTOs at API boundaries, and simple data-in/data-out flows, a rich domain model is over-engineering (topic 24). The smell is specifically <b>meaningful business logic and invariants living away from the data they govern</b>. A DTO carrying a request payload is fine being anemic; a core <code>Order</code> with real money and state rules is not. Match the modeling effort to how much genuine domain logic exists.</div>
+</div>
+</details>
+
+<details class="card db-card" id="t20">
+<summary><span class="num">20</span><span class="ttl">Encapsulating collections — don't leak the list</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> <code>Order</code> keeps <code>items</code> private and validates in <code>addItem</code>. But <code>getItems()</code> returns the <b>live array</b> — so a caller does <code>order.getItems().push(badItem)</code> and walks right past every rule. Leaking a mutable internal collection quietly destroys your encapsulation (topic 2).</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Encapsulating collections</b> = never handing out a reference to an internal mutable list/map. Expose a read-only view or a copy, and provide methods for legitimate mutation.</p></div>
+  <div class="why"><h5>Why</h5><p>A leaked collection lets callers add/remove/reorder behind the object's back, bypassing every invariant the object was supposed to guarantee.</p></div>
+  <div class="how"><h5>How</h5><p>Return a copy or read-only wrapper from getters. Provide <code>addItem</code>/<code>removeItem</code> that enforce rules. Expose iteration, not the container.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Hand out a view, keep the original</div><pre>  ❌ getItems() → the live array         ✅ get items() → readonly copy/view
+     caller.push(bad)  ── mutates ──►         caller.push(bad)  → compile error /
+        internal state, no checks               throws (frozen); rules intact
+   the private field is private in name    addItem() stays the ONLY mutation path</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>An API returns JSON, not a DB cursor:</b> <code>GET /orders/42</code> gives you a snapshot, not a live handle to mutate the server's rows. A getter should likewise return a snapshot/read-only view, not a live handle into the object's guts.</div></div>
+<div class="analogy two"><span class="ic">📋</span><div><b>Read-only views everywhere:</b> Java's <code>Collections.unmodifiableList</code>, C#'s <code>IReadOnlyList</code>, TypeScript's <code>ReadonlyArray</code>, Kotlin's <code>List</code> vs <code>MutableList</code> — languages give you the tools precisely because leaking mutable internals is such a common bug.</div></div>
+
+<div class="code"><div class="code-label">Expose a read-only view; mutate only through methods</div><pre class="js">class Order {
+  #items: LineItem[] = []
+  get items(): ReadonlyArray&lt;LineItem&gt; { return this.#items }   // view, not the field
+  addItem(product: Product, qty: number) {                       // the ONLY way in
+    if (this.status !== 'open') throw new Error('order placed')
+    this.#items.push(new LineItem(product, qty))
+  }
+}
+const o = new Order()
+// o.items.push(x)   // ❌ ReadonlyArray → compile error; rule can't be bypassed
+o.addItem(product, 2) // ✅ goes through the guarded path</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>If you keep a private list but then hand someone the actual list, you've handed them the keys to change it however they like — your "private" was pointless. Instead, give them a <b>look-but-don't-touch copy</b>, and make them use your methods (which check the rules) to actually add or remove things. Show the list; don't lend it.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Why Java has <code>unmodifiableList</code>/immutable collections, C# <code>IReadOnlyCollection</code>, TS <code>ReadonlyArray</code>/<code>readonly</code>, Kotlin's read-only vs mutable interfaces, and Rust's borrow rules. It's also why React state updates return new arrays (topic 9) instead of mutating. DDD aggregates guard their child collections this exact way — you add to an <code>Order</code> via <code>order.addItem</code>, never by touching its items.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Return a read-only view or a copy from collection getters</li>
+<li>Provide guarded <code>add</code>/<code>remove</code> methods as the only mutation path</li>
+<li>Expose iteration/query, not the raw container</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Return the live internal array/map by reference</li>
+<li>Assume <code>private</code> is enough — a getter can still leak the reference</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> a read-only <i>view</i> can still be a <b>shallow</b> guarantee — <code>ReadonlyArray&lt;LineItem&gt;</code> stops you replacing or reordering the array, but if <code>LineItem</code> itself is mutable, a caller can still do <code>order.items[0].quantity = 999</code>. Full protection needs the <i>elements</i> to be immutable too (topic 9), or you return deep copies. Encapsulating the container is necessary but not always sufficient; watch what's inside it.</div>
+</div>
+</details>
+
+<details class="card db-card" id="t21">
+<summary><span class="num">21</span><span class="ttl">Construction &amp; invariants — born valid</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you <code>new User()</code> then set <code>email</code>, then <code>name</code>, then maybe forget to set <code>status</code> — for a few lines the object is half-built and invalid, and something reads it. Good construction makes an object <b>valid the instant it exists</b>: required data goes in the constructor, and named constructors reveal intent.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Enforce invariants <b>at construction</b>: required fields are constructor params, validation runs before the object exists, and there's no window where it's half-initialized.</p></div>
+  <div class="why"><h5>Why</h5><p>If an object can only ever be created valid, every method downstream can trust its state — no defensive re-checking, no "is this initialized yet?" bugs.</p></div>
+  <div class="how"><h5>How</h5><p>Put required data in the constructor and validate there. Use <b>named constructors</b>/factories (<code>User.register</code>, <code>Money.fromCents</code>) to express intent and handle variants.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">No invalid window between new and use</div><pre>  ❌ multi-step build:                    ✅ born valid:
+     u = new User()                        u = User.register(email, hash)
+     u.email = ...   ← invalid here             │  validates + sets everything
+     u.name  = ...   ← still invalid            ▼  atomically, or throws
+     (something reads u mid-build → bug)   u is valid the moment it exists</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Named constructors read like intent:</b> <code>Money.fromCents(500)</code> vs <code>Money.fromDollars(5)</code>, <code>User.register(...)</code> vs <code>User.reconstitute(row)</code>. Rust/Swift/Kotlin idiomatically use factory functions (<code>::new</code>, <code>of</code>, <code>from</code>) to encode which valid way you're building the thing.</div></div>
+<div class="analogy two"><span class="ic">🏗️</span><div><b>The Builder pattern</b> (Patterns playbook) handles the case of "many optional parts, but assemble-then-validate" — <code>build()</code> checks invariants at the end, so you still never get a half-valid object out.</div></div>
+
+<div class="code"><div class="code-label">Required data in the constructor; named factories for intent</div><pre class="js">class User {
+  private constructor(
+    readonly id: UserId, readonly email: Email, private passwordHash: string,
+  ) {}                                              // can't skip required fields
+  static register(email: Email, hash: string): User {   // named ctor: intent = signup
+    return new User(UserId.generate(), email, hash)
+  }
+  static reconstitute(row: UserRow): User {             // named ctor: intent = load
+    return new User(row.id, Email.of(row.email), row.password_hash)
+  }
+}
+// there is no `new User()` that leaves email unset — invalid users can't exist</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't build an object piece by piece where, halfway through, it's broken and someone might use it. Give it everything it needs <b>at birth</b>, and check it right then — so it's either fully valid or it never gets created. And name the ways you create it ("register a user," "load a user from the database") so the code reads clearly.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Rust/Swift <code>init</code>/factory functions, Kotlin <code>init {}</code> validation + companion factories, Java static factory methods (Effective Java Item 1), Python <code>@classmethod</code> constructors and <code>__post_init__</code> validation, DDD's "make illegal states unrepresentable." Stripe/AWS SDK objects validate params on construction; value objects (topic 8) validate in their factory. The Builder pattern handles the many-optional-fields variant.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Make required data constructor parameters and validate there</li>
+<li>Use named constructors/factories to express intent and variants</li>
+<li>Guarantee an object is fully valid the moment it exists</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Expose a no-arg constructor then require a sequence of setters to finish it</li>
+<li>Let objects exist in a half-initialized, temporarily-invalid state</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> ORMs and frameworks often <b>need a no-arg or all-args constructor</b> to hydrate objects from rows/JSON — which fights "born valid." Resolve it with a separate <code>reconstitute</code>/factory path (or a private constructor the ORM uses reflectively) so <i>application</i> code still goes through the validating factory, while persistence rebuilds trusted data. Don't let the ORM's construction requirement become the door everyone uses to skip validation.</div>
+</div>
+</details>
+
+<details class="card db-card" id="t22">
+<summary><span class="num">22</span><span class="ttl">Equality &amp; identity — <code>==</code> done right</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you put two <code>Money(10,'USD')</code> objects in a <code>Set</code> and get two entries; you compare two loaded <code>User</code> objects with <code>==</code> and they're "different" despite being the same person. Getting equality wrong silently breaks sets, maps, dedup, and caching. It ties directly to entities vs value objects (topic 8).</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Equality</b> is how you define "the same." <b>Value objects</b> are equal by their <b>attributes</b>; <b>entities</b> are equal by <b>identity</b> (id). Reference equality (same pointer) is a third, usually wrong, thing.</p></div>
+  <div class="why"><h5>Why</h5><p>Collections (sets, maps), deduplication, memoization, and change detection all rely on equality/hashing. Wrong equality = duplicate entries, cache misses, and phantom "changes."</p></div>
+  <div class="how"><h5>How</h5><p>Value objects: override <code>equals</code>/<code>hashCode</code> (or use records/data classes) to compare fields. Entities: compare by id. Keep <code>equals</code> and <code>hashCode</code> consistent.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Three notions of "same"</div><pre>   reference:  a === b        same object in memory (rarely what you want)
+   value:      a.equals(b)    same attributes   → Money, Email, DateRange
+   identity:   a.id === b.id  same entity       → User, Order, Account
+   pick per the KIND of object (topic 8), or Sets/Maps misbehave</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Records/data classes exist for this:</b> Java <code>record</code>, Kotlin <code>data class</code>, Scala <code>case class</code>, C# <code>record</code>, Python <code>@dataclass(frozen=True)</code> auto-generate value equality + hashing — because hand-writing <code>equals</code>/<code>hashCode</code> correctly is famously error-prone.</div></div>
+<div class="analogy two"><span class="ic">🔑</span><div><b>Hashing must agree with equality:</b> if <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code> — break this and objects vanish in <code>HashMap</code>/<code>HashSet</code>. It's the #1 subtle equality bug in Java/C#.</div></div>
+
+<div class="code"><div class="code-label">Value equality vs entity identity</div><pre class="js">// VALUE OBJECT — equal by attributes (compare fields)
+class Money {
+  constructor(readonly cents: number, readonly currency: string) {}
+  equals(o: Money){ return o instanceof Money &amp;&amp; o.cents===this.cents &amp;&amp; o.currency===this.currency }
+}
+// ENTITY — equal by identity (compare ids, NOT fields)
+class User {
+  constructor(readonly id: UserId, public name: string) {}
+  equals(o: User){ return o instanceof User &amp;&amp; o.id.equals(this.id) }  // name may differ
+}
+// Money(10,USD).equals(Money(10,USD)) → true;  two loads of User#42 → equal by id</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Decide what "the same" means for each thing. Ten dollars is ten dollars — two of them are equal because their <i>contents</i> match. But two people named Alex are <i>not</i> the same person even with identical details — people are the same only if they're the same <i>individual</i> (same ID). If you get this wrong, lists that should dedupe won't, and lookups miss.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Java/Kotlin/C#/Scala/Python records &amp; data classes, the <code>equals</code>+<code>hashCode</code> contract, <code>Set</code>/<code>Map</code>/<code>dict</code> keys, ORM identity maps (why Hibernate/ActiveRecord compare entities by id), React's <code>key</code> and <code>Object.is</code> for reconciliation, and lodash <code>isEqual</code> for deep value comparison. Getting entity-vs-value equality (topic 8) right is what makes all of these behave.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Compare value objects by attributes; entities by id</li>
+<li>Use records/data classes to get correct value equality for free</li>
+<li>Keep <code>equals</code> and <code>hashCode</code> consistent</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Rely on reference equality for value objects (two equal Moneys look different)</li>
+<li>Compare entities by their fields (stale copies look "unequal")</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the <b><code>equals</code>/<code>hashCode</code> contract</b> is the classic trap — override one and forget the other, and your objects behave differently in a <code>List</code> (uses <code>equals</code>) than in a <code>HashSet</code>/<code>HashMap</code> (uses <code>hashCode</code> first). Also, using a <b>mutable</b> field in <code>hashCode</code> means an object can get "lost" in a set when that field changes. Rule of thumb: value objects should be immutable (topic 9) and hash on their values; entities hash on their (immutable) id.</div>
+</div>
+</details>
+
+<details class="card db-card" id="t23">
+<summary><span class="num">23</span><span class="ttl">Errors as objects — model failure, don't stringify it</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your code <code>throw new Error("payment failed")</code> and callers do <code>if (e.message.includes('failed'))</code> — brittle string-matching that breaks the moment you reword the message. Modeling errors as <b>typed objects</b> (an exception hierarchy, or a <code>Result</code> type) lets callers handle failure precisely and lets the compiler help.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Represent failures as <b>first-class typed objects</b>: a domain exception hierarchy (<code>InsufficientFunds extends DomainError</code>) and/or explicit <code>Result</code>/<code>Either</code>/<code>Option</code> return types — not bare strings or generic errors.</p></div>
+  <div class="why"><h5>Why</h5><p>Typed errors carry data (which card? how much short?), let callers <code>catch</code> the specific case, and make "what can fail here?" visible. String-matching is fragile and un-typed.</p></div>
+  <div class="how"><h5>How</h5><p>Define an error hierarchy for exceptional cases; return <code>Result&lt;T, E&gt;</code>/<code>Option&lt;T&gt;</code> for <i>expected</i> failures (not found, validation) so they're part of the signature.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Typed failure vs stringly-typed failure</div><pre>  ❌ throw new Error("insufficient funds")   caller: e.message.includes('funds') 🤞
+  ✅ error hierarchy:                        caller: catch (e) {
+       DomainError                              if (e instanceof InsufficientFunds)
+        ├─ InsufficientFunds {shortBy}            promptTopUp(e.shortBy)   // has data!
+        ├─ CardDeclined {code}                  if (e instanceof CardDeclined) ...
+        └─ GatewayTimeout                      }
+  ✅ expected failure as a value: place(): Result&lt;Receipt, PaymentError&gt;  // in the type</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>HTTP status codes are typed errors:</b> 404, 403, 409, 429 each mean something specific and carry a body — clients branch on the <i>code</i>, not on parsing the message text. Your domain errors should give callers the same precision.</div></div>
+<div class="analogy two"><span class="ic">🦀</span><div><b>Rust/Go/Kotlin push failure into the type:</b> Rust <code>Result&lt;T,E&gt;</code>, Go's <code>(val, err)</code>, Kotlin/Scala <code>Result</code>/<code>Either</code>. "Not found" and "invalid input" are <i>expected</i> outcomes — putting them in the return type means the compiler makes you handle them.</div></div>
+
+<div class="code"><div class="code-label">An error hierarchy + a Result for expected failures</div><pre class="js">// exceptional, unexpected failures → typed exceptions carrying data
+class DomainError extends Error {}
+class InsufficientFunds extends DomainError { constructor(readonly shortBy: Money){ super('insufficient funds') } }
+class CardDeclined     extends DomainError { constructor(readonly code: string){ super('card declined') } }
+
+try { account.withdraw(amount) }
+catch (e) {
+  if (e instanceof InsufficientFunds) return promptTopUp(e.shortBy)   // precise + data
+  if (e instanceof CardDeclined)      return showDeclineReason(e.code)
+  throw e
+}
+// expected failures → put them in the SIGNATURE, not exceptions:
+function findUser(id: string): Result&lt;User, 'not_found'&gt; { /* ... */ }</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>When something goes wrong, don't just throw a vague note that says "it broke" and make everyone read the note to guess what happened. Throw a <b>labeled</b> problem ("not enough money, short by $5") so the code catching it knows exactly what it is and has the details to react. And for normal "might not find it" cases, make the answer itself say "found / not found" instead of exploding.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>Exception hierarchies in Java/Python/.NET (<code>IOException</code>, <code>ValidationError</code>), Rust <code>Result</code>/<code>?</code>, Go error wrapping (<code>errors.Is</code>/<code>As</code>), Kotlin/Scala <code>Either</code>, functional <code>Option</code>/<code>Maybe</code>, HTTP problem+json, and Stripe's typed error classes (<code>CardError</code>, <code>RateLimitError</code>). "Parse, don't validate" and "make illegal states unrepresentable" extend the same idea to inputs.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Define a domain error hierarchy that carries relevant data</li>
+<li>Return <code>Result</code>/<code>Option</code> for expected failures (not found, invalid)</li>
+<li>Let callers branch on error <b>type</b>, not message text</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Throw generic <code>Error("...")</code> and match on <code>e.message</code></li>
+<li>Use exceptions for ordinary control flow (expected "not found")</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> there's a real design split — <b>exceptions</b> vs <b>Result types</b> — and mixing them incoherently is the trap. Use exceptions for <i>truly exceptional</i>, unrecoverable-locally failures (bugs, infra down); use <code>Result</code>/<code>Option</code> for <i>expected</i> outcomes callers must handle (validation, not-found). Reaching for exceptions as normal control flow is slow and hides the flow; swallowing errors into generic <code>catch (e) {}</code> loses all the type information you worked to create. Pick a convention per layer and hold the line.</div>
+</div>
+</details>
+
+<details class="card db-card" id="t24">
+<summary><span class="num">24</span><span class="ttl">When NOT to use OOP — the capstone</span><span class="star">★ judgment</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you wrap a pure math function in a <code>CalculatorFactory</code>, model a two-field API payload as a rich aggregate, and turn a 20-line script into five classes with interfaces. Congratulations — you've made simple things hard. The senior skill is knowing when OOP <b>earns its keep</b> and when a function, a record, or a pipeline is the better tool.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>OOP is one tool among several (functional, procedural, data-oriented). It shines for <b>stateful domains with invariants and behavior</b>; it's overhead for pure transformations, thin CRUD, and one-off scripts.</p></div>
+  <div class="why"><h5>Why</h5><p>Forcing objects onto problems that don't need them adds ceremony, indirection, and mock-heavy tests. Matching the paradigm to the problem keeps code simple.</p></div>
+  <div class="how"><h5>How</h5><p>Reach for OOP when there are real invariants to protect and behavior to co-locate with state. Reach for functions/records/pipelines for pure data transforms, scripts, and simple CRUD.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Match the tool to the problem</div><pre>   OOP earns its keep                    reach for something else
+   ─────────────────────                ─────────────────────────
+   • stateful domain + invariants        • pure transformation → a function
+     (Order, Account, RateLimiter)       • data in/out, no rules → a record/struct
+   • polymorphic families (channels,     • ETL / stream → a pipeline (map/filter)
+     gateways, strategies)               • one-off script → just write the script
+   • long-lived, evolving business core  • thin CRUD → framework + DTOs (anemic is OK)</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Modern languages are multi-paradigm on purpose:</b> Rust, Kotlin, Scala, Swift, TS mix objects, functions, and data types. Even "OOP" React moved to function components + hooks. The pros pick per problem — a pure <code>formatCurrency(n)</code> doesn't want a class; a stateful <code>ShoppingCart</code> does.</div></div>
+<div class="analogy two"><span class="ic">🧰</span><div><b>OOP is a wrench, not the whole toolbox.</b> Data-oriented design (game engines, high-perf systems) often <i>avoids</i> objects for cache-friendly arrays; functional cores keep logic pure and push objects to the edges. "Everything is an object" is a language choice, not an architecture mandate.</div></div>
+
+<div class="code"><div class="code-label">Don't objectify what wants to be a function</div><pre class="js">// ❌ ceremony: a stateless calculation dressed as objects
+class TaxCalculator { constructor(private rate: number){} calc(a: number){ return a*this.rate } }
+new TaxCalculator(0.2).calc(100)
+
+// ✅ it's a pure function — just write the function
+const taxOf = (amount: number, rate: number) =&gt; amount * rate
+taxOf(100, 0.2)
+
+// ✅ OOP where it EARNS its keep: real state + invariants
+class RateLimiter { /* #tokens, tryAcquire(): enforces 0 ≤ tokens ≤ cap */ }</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Objects are great when a thing has data <i>and</i> rules that must stay true (a bank account, a shopping cart, a rate limiter). But if you're just turning input into output with no rules to protect — like a math formula or a quick script — a plain function is clearer and lighter. Don't build a whole factory to add two numbers. Use the heavy tool only when there's something worth protecting.</div></div>
+
+<div class="wild"><span class="ic">🌍</span><div><span class="tag">In the wild</span>React's shift to function components + hooks, Go and Rust favoring functions + small interfaces over deep hierarchies, "functional core, imperative shell" architecture, data-oriented design in game engines (ECS) and high-throughput systems, and data pipelines (Spark, pandas, stream processors) that are transformations, not object graphs. Even in OOP languages, DTOs, mappers, and pure utils are deliberately <i>not</i> rich objects.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use OOP for stateful domains with invariants and polymorphic families</li>
+<li>Use functions for pure transforms, pipelines for data flow, records for plain data</li>
+<li>Let simple CRUD stay simple (thin models + DTOs are fine)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Wrap stateless logic in factories/managers/singletons for ceremony</li>
+<li>Force rich domain modeling onto two-field payloads or one-off scripts</li>
+<li>Treat "everything is an object" as a design goal rather than a language trait</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the two failure modes are mirror images — <b>under</b>-using OOP gives you the anemic model and scattered rules (topic 19); <b>over</b>-using it gives you <code>AbstractSingletonProxyFactoryBean</code>, mock-heavy tests, and indirection for its own sake. Seniority is calibration, not zeal: apply the pillars and patterns where there's genuine state, behavior, and variation to manage — and cheerfully write a plain function everywhere else. The goal was never "more objects"; it was code that's easy to change safely.</div>
+</div>
+</details>
+
+</main>
+
+<section class="quiz" id="quiz">
+  <div class="qhead">
+    <div>
+      <h2 style="font-size:1.5rem;margin-bottom:6px">🎯 Check yourself — 5 per round</h2>
+      <p class="qintro">Short rounds beat one giant quiz: answer five, see your score, go again. Progress is saved on this device, so you can leave and come back.</p>
+    </div>
+    <div class="qmeta">Round <b><span id="roundNum">1</span></b> · answered <b><span id="answeredCount">0</span></b>/24</div>
+  </div>
+  <div class="progress"><i id="progbar"></i></div>
+  <div id="quizBody"></div>
+  <div class="btns">
+    <button class="check" id="checkBtn" onclick="checkRound()">Check answers</button>
+    <button class="next" id="nextBtn" onclick="nextRound()" style="display:none">Next round →</button>
+    <span class="roundscore" id="roundScore"></span>
+    <button class="reset" onclick="resetQuiz()">Reset progress</button>
+  </div>
+  <div class="done" id="doneMsg">
+    <h3>🏆 You've been through all 24</h3>
+    <p>Every question answered. Reset to run the rounds again, or scroll up and expand any card to review.</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>Object-Oriented Programming Pro Playbook</b> — the four pillars, modeling, SOLID, and production judgment.</p>
+  <p>Real systems over toy metaphors. Part of the Backend Engineer's Field Library · <a href="https://baluraut.github.io/field-library/">back to the library</a></p>
+</footer>
+
+</div>
+
+<script>
+/* ---------- toolbar ---------- */
+var _fz = 16;
+function fz(d){ if(d===0){_fz=16}else{_fz=Math.max(12,Math.min(22,_fz+d))} document.body.style.fontSize=_fz+'px'; }
+function toggleAll(open){ document.querySelectorAll('details.card').forEach(function(d){ d.open=open; }); }
+function openTarget(){ if(location.hash){ var el=document.querySelector(location.hash); if(el&&el.tagName==='DETAILS'){ el.open=true; el.scrollIntoView(); } } }
+window.addEventListener('hashchange', openTarget);
+
+/* ---------- syntax highlight ---------- */
+function ESC(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function hlPy(line){
+  var m = line.match(/^(\s*)(#.*)$/);
+  if(m){ return m[1]+'<span class="com">'+ESC(m[2])+'</span>'; }
+  line = ESC(line);
+  line = line.replace(/(&#39;[^&]*?&#39;|&quot;[^&]*?&quot;|'[^']*?'|"[^"]*?")/g, '<span class="s">$1</span>');
+  line = line.replace(/(#.*)$/g, '<span class="com">$1</span>');
+  line = line.replace(/\b(def|class|return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|in|not|and|or|is|None|True|False|self|lambda|yield|async|await|pass|break|continue|global|assert)\b/g, '<span class="k">$1</span>');
+  line = line.replace(/\b(\d+\.?\d*)\b/g, '<span class="n">$1</span>');
+  return line;
+}
+function hlSh(line){
+  var m = line.match(/^(\s*)(#.*)$/);
+  if(m){ return m[1]+'<span class="com">'+ESC(m[2])+'</span>'; }
+  line = ESC(line);
+  line = line.replace(/(#.*)$/g, '<span class="com">$1</span>');
+  line = line.replace(/^(\s*)(\$\s)/, '$1<span class="prompt">$2</span>');
+  line = line.replace(/\b(sudo|apt|yum|dnf|systemctl|service|docker|kubectl|git|cd|ls|cat|grep|awk|sed|curl|wget|ssh|scp|tar|chmod|chown|mkdir|rm|cp|mv|echo|export|source|kill|ps|top|df|du|find|xargs|make|npm|node|python|pip|psql|redis-cli)\b/g, '<span class="cmd">$1</span>');
+  line = line.replace(/(&#39;[^&]*?&#39;|&quot;[^&]*?&quot;|'[^']*?'|"[^"]*?")/g, '<span class="s">$1</span>');
+  line = line.replace(/(\s)(--?[a-zA-Z][\w-]*)/g, '$1<span class="v">$2</span>');
+  return line;
+}
+function hlJs(raw){
+  var out=''; var i=0; var n=raw.length;
+  while(i<n){
+    var ch=raw[i];
+    if(ch==='/'&&raw[i+1]==='/'){ out+='<span class="com">'+ESC(raw.slice(i))+'</span>'; break; }
+    if(ch==='"'||ch==="'"||ch==='`'){
+      var q=ch; var j=i+1; while(j<n&&raw[j]!==q){ if(raw[j]==='\\')j++; j++; }
+      out+='<span class="s">'+ESC(raw.slice(i,Math.min(j+1,n)))+'</span>'; i=j+1; continue;
+    }
+    var rest=raw.slice(i);
+    var kw=rest.match(/^(const|let|var|function|return|if|else|for|while|class|extends|implements|interface|new|this|super|import|export|from|as|async|await|try|catch|finally|throw|typeof|instanceof|in|of|void|yield|default|static|public|private|protected|readonly|type|enum|namespace|null|undefined|true|false)\b/);
+    if(kw){ out+='<span class="k">'+kw[1]+'</span>'; i+=kw[1].length; continue; }
+    var num=rest.match(/^(\d+\.?\d*)/);
+    if(num){ out+='<span class="n">'+num[1]+'</span>'; i+=num[1].length; continue; }
+    var fn=rest.match(/^([A-Za-z_$][\w$]*)(?=\s*\()/);
+    if(fn){ out+='<span class="fn">'+fn[1]+'</span>'; i+=fn[1].length; continue; }
+    out+=ESC(ch); i++;
+  }
+  return out;
+}
+function paintAll(sel, fn){
+  document.querySelectorAll(sel).forEach(function(p){
+    var lines = p.textContent.replace(/\n$/,'').split('\n');
+    p.innerHTML = lines.map(fn).join('\n');
+  });
+}
+paintAll('pre.py', hlPy);
+paintAll('pre.sh', hlSh);
+paintAll('pre.js', function(l){ return hlJs(l); });
+
+/* ---------- quiz ---------- */
+var STORE_KEY = 'oop_quiz_v1';
+var QUESTIONS = [
+  { t:'01 · Objects', q:'What makes a class more than a data struct?', opts:['It has more fields','It bundles state WITH the behavior/rules that guard that state','It uses inheritance','It has getters and setters for everything'], a:1, why:'A class earns its keep by co-locating data with the rules that keep it valid — not by merely holding fields.' },
+  { t:'02 · Encapsulation', q:'A getter returns the object’s live internal array. What just happened?', opts:['Nothing — the field is still private','Encapsulation is leaked; callers can mutate internals directly','Performance improved','The array became immutable'], a:1, why:'Privacy of the field is meaningless if you hand out a reference to the mutable collection (topic 20).' },
+  { t:'03 · Abstraction', q:'Your PaymentGateway interface returns Stripe’s raw response type. Why is that bad?', opts:['It’s fine','It’s a leaky abstraction — callers still couple to Stripe, so the swap fails','It’s faster','Interfaces can’t return objects'], a:1, why:'A leaky abstraction re-exposes the vendor; translate results/errors into your own types at the boundary.' },
+  { t:'04 · Inheritance', q:'When is inheritance the right tool?', opts:['Whenever you want to reuse a method','For a genuine, substitutable "is-a" relationship (e.g. NotFoundError is-an HttpError)','To avoid writing interfaces','Any time two classes share a field'], a:1, why:'Inherit only for real, Liskov-substitutable is-a. For code reuse, compose (topic 6).' },
+  { t:'05 · Polymorphism', q:'Polymorphism primarily lets you eliminate what?', opts:['All functions','Repeated if/elif type-ladders — replaced by one uniform method call','Interfaces','The need for tests'], a:1, why:'One call (channel.send) dispatches to the right implementation; adding a type means adding a class, not editing every call site.' },
+
+  { t:'06 · Composition', q:'Why is "favor composition over inheritance" the industry default?', opts:['Composition is always faster','It avoids the fragile base class and the subclass-per-combination explosion','Inheritance was removed from modern languages','Composition needs no interfaces'], a:1, why:'Composing has-a parts mixes behaviors flexibly without deep, brittle hierarchies.' },
+  { t:'07 · Interfaces', q:'In duck typing / structural typing, what makes two types interchangeable?', opts:['A shared base class','Having the required methods (the right shape/capability), and matching behavior','The same file','Identical field names'], a:1, why:'Capability over lineage — but the semantics must match too, not just the signatures.' },
+  { t:'08 · Value objects', q:'Money(10,USD) vs Money(10,USD): how should they compare?', opts:['Unequal — different objects','Equal — value objects are compared by their attributes','Only equal if same reference','It depends on the id'], a:1, why:'Value objects have no identity; two with the same attributes are interchangeable and equal.' },
+  { t:'09 · Immutability', q:'You mark a field readonly but callers still mutate the array it points to. Why?', opts:['readonly is broken','readonly/freeze is shallow — the referenced collection is still mutable','The array was copied','That’s impossible'], a:1, why:'Shallow immutability only stops reassignment; deep immutability or immutable elements are needed (topics 9, 20).' },
+  { t:'10 · Coupling/cohesion', q:'The ideal target quadrant is:', opts:['High coupling, high cohesion','Low coupling, high cohesion — focused pieces with thin connections','Low coupling, low cohesion','High coupling, low cohesion'], a:1, why:'Focused modules (high cohesion) with few dependencies (low coupling) keep the blast radius of a change small.' },
+
+  { t:'11 · Law of Demeter', q:'a.getB().getC().getD().value is a smell because:', opts:['It’s too long to type','It couples you to the structure of B, C, and D — any of them changing breaks you','Chaining is always illegal','It’s slower'], a:1, why:'Talk to your direct collaborator; let it fetch what you need. (Fluent builders that return the same type are fine.)' },
+  { t:'12 · Tell don’t ask', q:'"Tell, don’t ask" targets which kind of operation?', opts:['Reads/queries','Decisions that mutate state — put them on the object that owns the data','Logging','Serialization'], a:1, why:'Don’t pull state out, decide, and write back; tell the object (account.withdraw). Queries can still ask.' },
+  { t:'13 · SRP', q:'Single Responsibility means a class should have:', opts:['One method','One field','One reason to change (one concern/axis of change)','One caller'], a:2, why:'It’s about reasons to change, not method or line count.' },
+  { t:'14 · OCP', q:'Open/Closed: to add a new payment method you should ideally:', opts:['Edit the big switch statement','Add a new class implementing the interface — no edits to working code','Copy-paste an existing method','Add an if at the top'], a:1, why:'Open for extension (add a class), closed for modification (don’t touch tested paths).' },
+  { t:'15 · LSP', q:'An ImmutableList that throws on add() where a List is expected violates:', opts:['SRP','Liskov Substitution — the subtype breaks the base type’s contract','ISP','Encapsulation'], a:1, why:'A subtype must be usable anywhere the base is, without surprises; throwing on a base method breaks callers.' },
+
+  { t:'16 · ISP', q:'Interface Segregation prefers:', opts:['One big general-purpose interface','Several small, role-specific interfaces so clients depend only on what they use','No interfaces','Interfaces with only one method each, always'], a:1, why:'Split by consumer role (Reader/Writer); a class can implement several. Avoid both fat interfaces and interface soup.' },
+  { t:'17 · DIP', q:'Dependency Inversion says high-level policy should depend on:', opts:['Concrete database and vendor clients','Abstractions (interfaces the domain owns); details depend on those too','Global singletons','Nothing at all'], a:1, why:'Both high- and low-level modules depend on the abstraction; infra plugs in underneath. It’s the basis of DI (topic 18).' },
+  { t:'18 · DI', q:'Constructor injection makes a class testable because:', opts:['It runs faster','You can inject fakes (in-memory repo, fixed clock) instead of real infrastructure','It removes all bugs','It hides dependencies'], a:1, why:'A class that receives its collaborators can be given test doubles; one that news its own can’t.' },
+  { t:'19 · Anemic model', q:'The anemic domain model anti-pattern is:', opts:['Objects with too much behavior','Entities reduced to data bags with all logic pushed into separate service classes','Using interfaces','Too many value objects'], a:1, why:'It looks like OOP but discards its benefit — behavior next to data. (It’s acceptable for thin CRUD/DTOs.)' },
+  { t:'20 · Collections', q:'To encapsulate a collection you should:', opts:['Return the live internal array','Return a read-only view/copy and mutate only via guarded methods','Make it public','Use a global'], a:1, why:'A leaked mutable collection bypasses every invariant in your add/remove methods.' },
+
+  { t:'21 · Construction', q:'"Born valid" means:', opts:['Objects are validated much later','Required data goes in the constructor and is validated before the object exists','Every class needs a builder','No-arg constructors everywhere'], a:1, why:'No half-initialized window; named constructors express intent. ORMs get a separate reconstitute path.' },
+  { t:'22 · Equality', q:'Two freshly loaded copies of User#42 (an entity) should be:', opts:['Unequal unless same reference','Equal — entities compare by identity (id), not by their fields','Equal only if all fields match','Never comparable'], a:1, why:'Entities = identity equality; value objects = attribute equality. Keep equals/hashCode consistent.' },
+  { t:'23 · Errors', q:'Callers doing if(e.message.includes(’failed’)) is fragile because:', opts:['Strings are slow','Failure isn’t modeled as a type — use an error hierarchy or Result so callers branch on type + data','Errors can’t carry data','Exceptions are deprecated'], a:1, why:'Typed errors carry data and let callers handle the specific case; expected failures belong in the return type.' },
+  { t:'24 · When NOT to', q:'Wrapping a pure calculation in a Factory/Manager class is:', opts:['Best practice','Over-engineering — a plain function is clearer; use OOP where there’s real state + invariants','Required by SOLID','Faster'], a:1, why:'Calibration, not zeal: OOP for stateful domains and polymorphic families; functions/records/pipelines elsewhere.' },
+];
+
+var ROUND_SIZE = 5;
+var answers = loadAnswers();
+var viewRound = firstUnfinishedRound();
+
+function loadAnswers(){ try{ var r = JSON.parse(localStorage.getItem(STORE_KEY)); return (r&&typeof r==='object')?r:{}; }catch(e){ return {}; } }
+function saveAnswers(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(answers)); }catch(e){} }
+function answeredNum(){ return Object.keys(answers).length; }
+function totalRounds(){ return Math.ceil(QUESTIONS.length/ROUND_SIZE); }
+function firstUnfinishedRound(){
+  for(var r=0;r<totalRounds();r++){
+    for(var i=r*ROUND_SIZE;i<Math.min((r+1)*ROUND_SIZE,QUESTIONS.length);i++){
+      if(!(i in answers)) return r;
+    }
+  }
+  return totalRounds()-1;
+}
+function updateMeta(){
+  document.getElementById('roundNum').textContent = Math.min(viewRound+1,totalRounds());
+  document.getElementById('answeredCount').textContent = answeredNum();
+  document.getElementById('progbar').style.width = (answeredNum()/QUESTIONS.length*100)+'%';
+}
+function renderRound(){
+  var body = document.getElementById('quizBody');
+  var start = viewRound*ROUND_SIZE, end = Math.min(start+ROUND_SIZE,QUESTIONS.length);
+  var allAnsweredGlobally = answeredNum()>=QUESTIONS.length;
+  var html = '';
+  for(var i=start;i<end;i++){
+    var Q = QUESTIONS[i];
+    var picked = answers[i];
+    var revealed = (picked!==undefined);
+    html += '<div class="q'+(revealed?' revealed':'')+'" data-qi="'+i+'">';
+    html += '<p class="qt"><span class="tag">'+Q.t+'</span>'+Q.q+'</p>';
+    for(var o=0;o<Q.opts.length;o++){
+      var cls='';
+      if(revealed){ if(o===Q.a) cls=' right'; else if(o===picked) cls=' wrong'; }
+      html += '<label class="'+cls.trim()+'" data-oi="'+o+'"><input type="radio" name="q'+i+'" style="display:none" '+(picked===o?'checked':'')+'>'+String.fromCharCode(65+o)+'. '+Q.opts[o]+'</label>';
+    }
+    html += '<p class="why">Why: '+Q.why+'</p>';
+    html += '</div>';
+  }
+  body.innerHTML = html;
+  if(!allAnsweredGlobally){
+    body.querySelectorAll('.q').forEach(function(qd){
+      if(qd.classList.contains('revealed')) return;
+      qd.querySelectorAll('label').forEach(function(lb){
+        lb.addEventListener('click', function(){
+          var qi=+qd.getAttribute('data-qi');
+          if(qi in answers) return;
+          qd.querySelectorAll('label').forEach(function(x){ x.dataset.sel='0'; });
+          lb.dataset.sel='1';
+          qd.querySelectorAll('input')[+lb.getAttribute('data-oi')].checked=true;
+        });
+      });
+    });
+  }
+  var thisRoundDone = true;
+  for(var k=start;k<end;k++){ if(!(k in answers)){ thisRoundDone=false; break; } }
+  document.getElementById('checkBtn').style.display = thisRoundDone? 'none':'inline-block';
+  document.getElementById('nextBtn').style.display = (thisRoundDone && end<QUESTIONS.length)? 'inline-block':'none';
+  document.getElementById('roundScore').textContent = thisRoundDone? roundScoreText():'';
+  document.getElementById('doneMsg').style.display = (answeredNum()>=QUESTIONS.length)? 'block':'none';
+  updateMeta();
+}
+function roundScoreText(){
+  var start=viewRound*ROUND_SIZE, end=Math.min(start+ROUND_SIZE,QUESTIONS.length);
+  var right=0,tot=0;
+  for(var i=start;i<end;i++){ if(i in answers){ tot++; if(answers[i]===QUESTIONS[i].a) right++; } }
+  return right+'/'+tot+' correct';
+}
+function checkRound(){
+  var start=viewRound*ROUND_SIZE, end=Math.min(start+ROUND_SIZE,QUESTIONS.length);
+  var body=document.getElementById('quizBody');
+  var missing=false;
+  for(var i=start;i<end;i++){
+    if(i in answers) continue;
+    var qd=body.querySelector('.q[data-qi="'+i+'"]');
+    var sel=qd.querySelector('label[data-sel="1"]');
+    if(!sel){ missing=true; qd.style.outline='1px solid var(--red)'; setTimeout((function(x){return function(){x.style.outline='';};})(qd),600); continue; }
+    answers[i]=+sel.getAttribute('data-oi');
+  }
+  if(missing) return;
+  saveAnswers();
+  renderRound();
+}
+function nextRound(){ if((viewRound+1)*ROUND_SIZE<QUESTIONS.length){ viewRound++; renderRound(); window.scrollTo({top:document.getElementById('quiz').offsetTop-10,behavior:'smooth'}); } }
+function resetQuiz(){ answers={}; saveAnswers(); viewRound=0; renderRound(); }
+
+renderRound();
+openTarget();
+</script>
+</body>
+</html>
